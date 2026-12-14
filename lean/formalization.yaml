@@ -1,0 +1,171 @@
+version: v0.4
+project:
+  name: Dimensional phase transitions, all-dimension Krylov mirror diameter, Laguerre-optimal 3D spectrum, and rational SO(3, Q) cubic and sextic designs for B-tensor diffusion MRI
+  description: >-
+    The compared statement uses only Mathlib definitions, zero custom
+    definitions, zero custom interface structures, and zero custom axioms, and
+    its proof uses zero custom axioms and imports only Mathlib together with
+    the unconditional BTensorMRI proof modules (PhaseTransitionAndTwins,
+    MirrorDiameterAndLaguerre, and CubicRankAndRationalDesigns, backed by
+    Defs.Core, with zero conditional interfaces). Lean proves three
+    unconditional main theorems of Sections 2-4 of Twelve Added Directions
+    Close a 12-Dimensional Blind Spot in Three-Shape Brain Diffusion MRI:
+    (1) the sharp double dimensional phase transition (d <= 3 simple-pole
+    uniqueness vs d >= 4 1-vs-2 positive-weight twin; d <= 5 fixed-sum
+    quadratic uniqueness vs explicit d = 6 trace-24 5-spectrum and d = 8
+    trace-28 3-spectrum twins) together with general no-2-spectrum ambiguity
+    and the K_4 minimality lower bound m >= 5 for fixed-sum cubics (Section 2,
+    Theorem 1(2)-(3), Eqs. (3)-(4)); (2) the all-dimension diagonal Krylov
+    determinant factorization and sharp AM-GM bound d^(-d/2) V(lambda) attained
+    at v_l = d^(-1/2), all-dimension repeated-eigenvalue Householder reflection
+    blindness, and unique 3D trace-1 Laguerre-optimal (2 + sqrt(3)) : 1 : 0
+    spectrum attaining Disc <= 1/108 and 3D mirror-orbit diameter tau^3 / 27
+    (Section 3, Theorem 2(1), Eq. (7)); and (3) the 3D Fourier-Bessel Krylov
+    identity J_{e_3}(X) = Im(h_X conj(w_X)^2), universal axial blindness
+    J_v(Q) = 0 and discUV3(Q) = 0, existence of 7 rational rotation frames
+    R : Fin 7 -> SO(3, Q) spanning the 7D harmonic cubic blind space over Q,
+    and the 7-orbit rational degree-6 invariant design (Section 4,
+    Theorem 3(1)-(3), Eq. (8)). Continuous spherical measure integration
+    (Theorem 1(1)), continuous isotropic twin measures (Theorem 1(4)), adaptive
+    bounded-strength Gaussian and Rician minimax rates (Section 5,
+    Theorems 4-5), and empirical human brain MRI protocol diagnostics
+    (Section 6) remain outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.OC, math.ST, physics.med-ph]
+  msc2020: [15A15, 62K05, 92C55]
+sources:
+- title: "Twelve Added Directions Close a 12-Dimensional Blind Spot in Three-Shape Brain Diffusion MRI"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25184950
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25184950
+  relationship: formalizes
+  note: >-
+    Public v1.02 TeX (main commit d153b6d84f4a42978f50df5fbb70519fa5d1565e;
+    annotated v1.02 tag peels to e111629d1e332e673b4e06e3c6ca29dcaec4b99a),
+    Section 2 (Theorem 1(2)-(3), Eqs. (3)-(4), lines 363-427), Section 3
+    (Theorem 2(1), Eq. (7), lines 428-504), and Section 4 (Theorem 3(1)-(3),
+    Eq. (8), lines 505-621).
+- title: "Q-space trajectory imaging for multidimensional diffusion MRI of the human brain"
+  authors: [Carl-Fredrik Westin, Hans Knutsson, Ofer Pasternak, Filip Szczepankiewicz, Evren Özarslan, Danielle van Westen, Cecilia Mattisson, Mats Bogren, Lauren J. O'Donnell, Marek Kubicki, Daniel Topgaard, Markus Nilsson]
+  id: 10.1016/j.neuroimage.2016.02.039
+  type: paper
+  location: https://doi.org/10.1016/j.neuroimage.2016.02.039
+  relationship: background
+  note: Multidimensional B-tensor diffusion MRI framework (q-space trajectory imaging).
+- title: "Multidimensional diffusion MRI"
+  authors: [Daniel Topgaard]
+  id: 10.1016/j.jmr.2016.12.007
+  type: paper
+  location: https://doi.org/10.1016/j.jmr.2016.12.007
+  relationship: background
+  note: Foundational theory of axisymmetric and general B-tensor encoding shapes.
+- title: "Linear, planar and spherical tensor-valued diffusion MRI data by free waveform encoding in healthy brain, water, oil and liquid crystals"
+  authors: [Filip Szczepankiewicz, Scott Hoge, Carl-Fredrik Westin]
+  id: 10.1016/j.dib.2019.104208
+  type: paper
+  location: https://doi.org/10.1016/j.dib.2019.104208
+  relationship: background
+  note: Open-access human brain three-shape diffusion MRI protocol motivating the 12-direction completion.
+- title: "Multiple wave-vector extensions of the NMR pulsed-field-gradient spin-echo diffusion measurement"
+  authors: [Partha P. Mitra]
+  id: 10.1103/physrevb.51.15074
+  type: paper
+  location: https://doi.org/10.1103/physrevb.51.15074
+  relationship: background
+  note: Double diffusion encoding (DDE) background analyzed in the probe hierarchy.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+  kernel_replay_script: scripts/kernel_replay.sh
+summary:
+  title: Dimensional phase transitions, Krylov mirror diameter, 3D Laguerre-optimal spectrum, and rational SO(3, Q) cubic and sextic designs
+  abstract: >-
+    Lean proves the sharp double dimensional phase transition (d <= 3 vs d >= 4
+    and d <= 5 vs d >= 6) with K_4 minimality m >= 5, the all-dimension Krylov
+    determinant AM-GM bound and repeated-eigenvalue Householder reflection
+    blindness together with the unique 3D Laguerre-optimal (2 + sqrt(3)) : 1 : 0
+    spectrum attaining Disc <= 1/108 and diameter tau^3 / 27, and the 3D
+    Fourier-Bessel Krylov identity, axial blindness, existential rational
+    SO(3, Q) 7-frame harmonic cubic completion, and 7-orbit sextic invariant
+    design, using zero custom definitions and zero custom axioms.
+status:
+  completeness: partial
+  scope: >-
+    BTensorMRITarget.btensor_mri_phase_transition_laguerre_and_rational_designs
+    alone is compared. Zero custom definitions, zero custom interface
+    structures, and zero custom axioms are used. RegistryChallenge imports only
+    Mathlib and contains one intentional comparison placeholder.
+    RegistrySolution imports Mathlib together with the unconditional modules
+    BTensorMRI.Proofs.PhaseTransitionAndTwins,
+    BTensorMRI.Proofs.MirrorDiameterAndLaguerre, and
+    BTensorMRI.Proofs.CubicRankAndRationalDesigns (backed by
+    BTensorMRI.Defs.Core), with zero open proofs and zero custom axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini authored, proved, and packaged
+      the standalone BTensorMRITarget formalization and its unconditional
+      BTensorMRI proof modules. Separate Google Gemini sessions independently
+      reviewed the statement, scope, and package and verified the proofs. No
+      human review is claimed.
+fidelity:
+  divergences: >-
+    The formalization establishes the three unconditional main theorems of
+    Sections 2-4 (Theorem 1(2)-(3) Eqs. (3)-(4), Theorem 2(1) Eq. (7), and
+    Theorem 3(1)-(3) Eq. (8)) verbatim with zero custom definitions. Continuous
+    spherical measure integration (Theorem 1(1)), continuous isotropic twin
+    measures (Theorem 1(4)), adaptive bounded-strength Gaussian and Rician
+    minimax rates (Section 5, Theorems 4-5), and empirical human brain MRI
+    protocol diagnostics (Section 6) remain outside the comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  notes: >-
+    Independent sessions checked all three parts of
+    BTensorMRITarget.btensor_mri_phase_transition_laguerre_and_rational_designs
+    and verified exact scope and printed numbering against public v1.02.
+alignment:
+  namespace: BTensorMRITarget
+  statements:
+  - source: >-
+      (1) Sharp double dimensional phase transition (d <= 3 vs d >= 4 and
+      d <= 5 vs d >= 6), explicit d = 6 trace-24 5-spectrum and d = 8 trace-28
+      3-spectrum twins, general no-2-spectrum ambiguity, and exact K_4
+      minimality m >= 5 for fixed-sum cubics (Section 2, Theorem 1(2)-(3),
+      Eqs. (3)-(4)). (2) All-dimension diagonal Krylov AM-GM bound
+      <= d^(-d/2) V(lambda), repeated-eigenvalue Householder reflection
+      blindness, and unique 3D Laguerre-optimal (2 + sqrt(3)) : 1 : 0 spectrum
+      attaining Disc <= 1/108 and diameter tau^3 / 27 (Section 3, Theorem 2(1),
+      Eq. (7)). (3) 3D Fourier-Bessel Krylov identity, universal axial
+      blindness, existential rational SO(3, Q) 7-frame harmonic cubic
+      completion, and 7-orbit rational sextic invariant design (Section 4,
+      Theorem 3(1)-(3), Eq. (8)).
+    lean: BTensorMRITarget.btensor_mri_phase_transition_laguerre_and_rational_designs
+    module: RegistryChallenge
+    status: proved
