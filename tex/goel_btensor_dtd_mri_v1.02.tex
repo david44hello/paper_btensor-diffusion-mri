@@ -1,0 +1,972 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,bm,booktabs,tabularx,placeins,enumitem,needspace}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Twelve Added Directions Close a 12-Dimensional Blind Spot in Three-Shape Brain Diffusion MRI},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{openquestion}{Open Question}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\allowdisplaybreaks
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Disc}{Disc}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\Haar}{Haar}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\TV}{TV}
+
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bC}{\mathbf{C}}
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bE}{\mathbf{E}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\bN}{\mathbf{N}}
+\newcommand{\bQ}{\mathbf{Q}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bY}{\mathbf{Y}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bg}{\mathbf{g}}
+\newcommand{\bmv}{\mathbf{m}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bq}{\mathbf{q}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\blam}{\boldsymbol{\lambda}}
+\newcommand{\Sp}{\mathcal{S}_+}
+\newcommand{\Spp}{\mathcal{S}_{++}}
+
+\title[Twelve Added Directions Close a 12D Blind Spot in Brain Diffusion MRI]{Twelve Added Directions Close a 12-Dimensional Blind Spot in Three-Shape Brain Diffusion MRI}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 14, 2026. This version: December 14, 2026.}
+\subjclass[2020]{Primary 44A10, 62G05, 92C55; Secondary 15B48, 62C20, 14P10, 65D32}
+\keywords{matrix Laplace transform, symmetric positive-definite cone, multidimensional diffusion MRI, $b$-tensor encoding, identifiability phase transition, minimax estimation, Laguerre polynomials}
+
+\begin{document}
+
+\begin{abstract}
+Three-shape tensor-valued brain diffusion MRI (linear, planar, and spherical tensor encodings) is mathematically blind to a twelve-dimensional third-order tissue-geometry space ($44/56$) and loses scalar sensitivity at fourth order ($3/4$). Across all dimensions $d \ge 2$ on the symmetric positive-definite cone, this paper establishes exact identifiability thresholds, minimal-count designs, and statistical minimax laws for restricted matrix Laplace inverse problems. Finite spectral mixtures obey a sharp double phase transition: powder rank-one probes identify them if and only if $d \le 3$, whereas axisymmetric or fixed-trace probes identify them if and only if $d \le 5$, breaking above with minimal five-spectrum ($d = 6,7$) and three-spectrum ($d \ge 8$) counterexamples. It proves the exact all-dimension repeated-eigenvalue mirror-orbit diameter (ratio $(2+\sqrt{3}):1:0$ in 3D), lifts the open-access human brain protocol metadata to full $56/56$ cubic rank via twelve added angular directions (five intermediate axial plus seven triaxial), and proves sharp bounded-strength Gaussian and known-$\sigma$ Rician minimax rates plus exact $1/2$ threshold-indicator error.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Recovering an unknown probability distribution $P$ of $d \times d$ symmetric positive-semidefinite tensors $\bD \in \Sp^d \subset \Sym(d)$ from its matrix Laplace transform
+\begin{equation}\label{eq:matrix-laplace}
+S_P(\bB) := \int_{\Sp^d} \exp(-\langle \bB, \bD \rangle)\, dP(\bD), \qquad \langle \bB, \bD \rangle := \Tr(\bB\bD),
+\end{equation}
+sits at the center of harmonic analysis on symmetric cones~\cite{FK94}, high-dimensional covariance-mixture statistics, random matrix theory, anisotropic transport physics, and multidimensional ($d = 3$) diffusion magnetic resonance imaging (dMRI)~\cite{CCSFN26,JS26,SHW19,Top17,WKPS16}. While observing $S_P(\bB)$ on any open subset of the interior $\Spp^d$ uniquely determines every finite Borel measure $P$ by analytic continuation on the Siegel tube domain $\Spp^d + i\Sym(d)$~\cite{FK94}, physical experiments and statistical sketches almost always restrict the probe matrix $\bB$ to lower-dimensional strata:
+\begin{itemize}
+  \item \textbf{Rank-$1$ projections} $\bB = b\,\bn\bn^\top$ (linear tensor encoding \texttt{LTE} in dMRI; scalar quadratic-form projections in statistics and random matrix theory);
+  \item \textbf{Axisymmetric probes} $\bB = t\bI + s\,\bn\bn^\top$ (spanning linear \texttt{LTE}, planar \texttt{PTE}, spherical \texttt{STE}, and continuous axial anisotropy $b_\Delta \in [-1/2, 1]$ in $d = 3$);
+  \item \textbf{Rank-deficient probes} $\rank(\bB) \le r < d$ (such as double diffusion encoding \texttt{DDE}, $\det \bB = 0$ in $d = 3$);
+  \item \textbf{Repeated-eigenvalue probes} $\mathcal{M}_{\mathrm{rep}}^d := \{\bB \in \Sp^d : \Disc_d(\bB) = 0\}$ (coinciding with continuous axisymmetric probes at $d = 3$ and strictly larger for all $d \ge 4$).
+\end{itemize}
+
+In three-dimensional diffusion MRI, foundational studies have established matrix-variate diffusion tensor distribution (DTD) modeling~\cite{JVOCM07,MPDB21}, rank-$1$ isotropic-versus-anisotropic degeneracy~\cite{Mit95}, axisymmetric $b_\Delta$ encoding distinguishing prolate and oblate compartments~\cite{ELNWT15}, $21$-component fourth-order covariance recovery with positivity constraints (\texttt{QTI}/\texttt{QTI+})~\cite{HBD21,WKPS16}, \texttt{DDE} parameter-degeneracy resolution and orientational-average numerical quadratures~\cite{Afz21,CPJJF19}, the variable-trace rank-$2$ skewness determinant null space at order $k = 3$~\cite{NSNRW21}, the $SO(3)$ irreducible classification of nonlinear rotational cumulant invariants (\texttt{RICE}) through $k = 2$ ($3 + 18$ invariants)~\cite{CCSFN26,YGL26}, and the $SO(3)/D_2$ rotational geometry of triaxial encoding~\cite{JS26}. Concurrently, axisymmetric and parametric DTD frameworks~\cite{RMdAT20,Top17} as well as nonparametric and maximum-entropy inversions~\cite{MSB26,PFHC26} document practical ill-posedness under restricted $b$-tensor sampling.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{176,222,190}
+  \definecolor{blindred}{RGB}{186,38,38}
+  \definecolor{softred}{RGB}{246,204,204}
+  \definecolor{darkred}{RGB}{134,20,20}
+
+  \fill[priorpale] (0.0, 11.65) rectangle (0.38, 11.89); \draw[newdark!70] (0.0, 11.65) rectangle (0.38, 11.89);
+  \node[anchor=west, font=\fontsize{6.4}{7.2}\selectfont] at (0.46, 11.77) {Existing recoverable};
+
+  \fill[softred] (3.65, 11.65) rectangle (4.03, 11.89);
+  \fill[pattern=north east lines, pattern color=blindred!65] (3.65, 11.65) rectangle (4.03, 11.89);
+  \draw[blindred, thick] (3.65, 11.65) rectangle (4.03, 11.89);
+  \node[anchor=west, font=\fontsize{6.4}{7.2}\selectfont\bfseries, text=blindred!90!black] at (4.11, 11.77) {Algebraic blind space (zero sensitivity)};
+
+  \fill[newdark] (10.35, 11.65) rectangle (10.73, 11.89); \draw[newdark, thick] (10.35, 11.65) rectangle (10.73, 11.89);
+  \node[anchor=west, font=\fontsize{6.4}{7.2}\selectfont\bfseries] at (10.81, 11.77) {Closed by this paper};
+
+  \def\xzero{3.95}
+  \def\xscale{0.149}
+
+  \begin{scope}[yshift=6.30cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.78) {(a) Existing $b$-tensor protocols in 3D tissue geometry ($d = 3$, out of $56$ cubic components)};
+
+    \foreach \v in {0, 14, 28, 44, 56} {
+      \draw[gray!35, densely dotted] (\xzero + \v*\xscale, -0.05) -- (\xzero + \v*\xscale, 4.44);
+      \draw[black!75, thick] (\xzero + \v*\xscale, -0.05) -- (\xzero + \v*\xscale, -0.14);
+      \node[anchor=north, font=\fontsize{6.2}{6.9}\selectfont, text=gray!75!black] at (\xzero + \v*\xscale, -0.16) {\v};
+    }
+    \draw[black!75, thick] (\xzero, -0.05) -- (\xzero + 56*\xscale, -0.05);
+    \node[anchor=north, font=\fontsize{6.2}{7.0}\selectfont, text=black!75] at (\xzero + 28*\xscale, -0.52) {Recoverable dimension in $\mathcal{H}_3(\Sym(3))$ (full rank $= 56$)};
+
+    \fill[priorpale] (\xzero, 3.58) rectangle (\xzero + 28*\xscale, 4.30);
+    \draw[newdark!70, thick] (\xzero, 3.58) rectangle (\xzero + 28*\xscale, 4.30);
+    \fill[softred] (\xzero + 28*\xscale, 3.58) rectangle (\xzero + 56*\xscale, 4.30);
+    \fill[pattern=north east lines, pattern color=blindred!58] (\xzero + 28*\xscale, 3.58) rectangle (\xzero + 56*\xscale, 4.30);
+    \draw[blindred, thick] (\xzero + 28*\xscale, 3.58) rectangle (\xzero + 56*\xscale, 4.30);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 3.94) {Rank-1 \texttt{LTE}};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 14*\xscale, 3.94) {28/56 recoverable};
+    \node[font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=darkred, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.1pt] at (\xzero + 42*\xscale, 3.94) {28D blind};
+
+    \fill[priorpale] (\xzero, 2.46) rectangle (\xzero + 44*\xscale, 3.18);
+    \draw[newdark!70, thick] (\xzero, 2.46) rectangle (\xzero + 44*\xscale, 3.18);
+    \fill[softred] (\xzero + 44*\xscale, 2.46) rectangle (\xzero + 56*\xscale, 3.18);
+    \fill[pattern=north east lines, pattern color=blindred!75] (\xzero + 44*\xscale, 2.46) rectangle (\xzero + 56*\xscale, 3.18);
+    \draw[blindred, very thick] (\xzero + 44*\xscale, 2.46) rectangle (\xzero + 56*\xscale, 3.18);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 2.82) {Three-shape \texttt{3SHAPE}\\(brain metadata~\cite{SHW19}, 377 rows)};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 22*\xscale, 2.82) {Recorded 44/56 recoverable};
+    \node[font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=darkred, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.0pt] at (\xzero + 50*\xscale, 2.82) {12D blind};
+
+    \fill[priorpale] (\xzero, 1.34) rectangle (\xzero + 49*\xscale, 2.06);
+    \draw[newdark!70, thick] (\xzero, 1.34) rectangle (\xzero + 49*\xscale, 2.06);
+    \fill[softred] (\xzero + 49*\xscale, 1.34) rectangle (\xzero + 56*\xscale, 2.06);
+    \fill[pattern=north east lines, pattern color=blindred!72] (\xzero + 49*\xscale, 1.34) rectangle (\xzero + 56*\xscale, 2.06);
+    \draw[blindred, thick] (\xzero + 49*\xscale, 1.34) rectangle (\xzero + 56*\xscale, 2.06);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 1.70) {Continuous \texttt{AXI}\\(all $b_\Delta \in [-1/2, 1]$)};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 24.5*\xscale, 1.70) {Axisymmetric 49/56 recoverable};
+    \node[anchor=west, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=darkred] at (\xzero + 56.6*\xscale, 1.70) {7D $J_{\bv}$ blind};
+
+    \fill[priorpale] (\xzero, 0.22) rectangle (\xzero + 55*\xscale, 0.94);
+    \draw[newdark!70, thick] (\xzero, 0.22) rectangle (\xzero + 55*\xscale, 0.94);
+    \fill[white] (\xzero + 55*\xscale, 0.22) rectangle (\xzero + 56*\xscale, 0.94);
+    \draw[blindred, thick] (\xzero + 55*\xscale, 0.22) rectangle (\xzero + 56*\xscale, 0.94);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 0.58) {Rank-2 \texttt{DDE}\\(variable trace~\cite{NSNRW21})};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 27.5*\xscale, 0.58) {55/56 recoverable (misses $\det\bD$~\cite{NSNRW21})};
+    \node[anchor=west, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=darkred] at (\xzero + 56.6*\xscale, 0.58) {1D $\det$ blind};
+  \end{scope}
+
+  \draw[gray!45, thin] (0.0, 5.40) -- (14.40, 5.40);
+
+  \begin{scope}[yshift=0.0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.78) {(b) This paper (Theorems~2--3): minimal completions on the exact same protocols};
+
+    \foreach \v in {0, 14, 28, 44, 56} {
+      \draw[gray!35, densely dotted] (\xzero + \v*\xscale, -0.05) -- (\xzero + \v*\xscale, 4.44);
+      \draw[black!75, thick] (\xzero + \v*\xscale, -0.05) -- (\xzero + \v*\xscale, -0.14);
+      \node[anchor=north, font=\fontsize{6.2}{6.9}\selectfont, text=gray!75!black] at (\xzero + \v*\xscale, -0.16) {\v};
+    }
+    \draw[black!75, thick] (\xzero, -0.05) -- (\xzero + 56*\xscale, -0.05);
+    \node[anchor=north, font=\fontsize{6.2}{7.0}\selectfont, text=black!75] at (\xzero + 28*\xscale, -0.52) {Recoverable dimension in $\mathcal{H}_3(\Sym(3))$ (full rank $= 56$)};
+
+    \fill[priorpale] (\xzero, 3.58) rectangle (\xzero + 28*\xscale, 4.30);
+    \draw[newdark!70, thick] (\xzero, 3.58) rectangle (\xzero + 28*\xscale, 4.30);
+    \fill[softred] (\xzero + 28*\xscale, 3.58) rectangle (\xzero + 56*\xscale, 4.30);
+    \fill[pattern=north east lines, pattern color=blindred!58] (\xzero + 28*\xscale, 3.58) rectangle (\xzero + 56*\xscale, 4.30);
+    \draw[blindred, thick] (\xzero + 28*\xscale, 3.58) rectangle (\xzero + 56*\xscale, 4.30);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 3.94) {Rank-1 \texttt{LTE}};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 14*\xscale, 3.94) {28/56 intact};
+    \node[font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=darkred, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.1pt] at (\xzero + 42*\xscale, 3.94) {Intrinsic rank-1 barrier};
+
+    \fill[priorpale] (\xzero, 2.46) rectangle (\xzero + 44*\xscale, 3.18);
+    \draw[newdark!70, thick] (\xzero, 2.46) rectangle (\xzero + 44*\xscale, 3.18);
+    \fill[newdark] (\xzero + 44*\xscale, 2.46) rectangle (\xzero + 56*\xscale, 3.18);
+    \draw[newdark!85!black, very thick] (\xzero + 44*\xscale, 2.46) rectangle (\xzero + 56*\xscale, 3.18);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 2.82) {Three-shape \texttt{3SHAPE}\\($+5$ axial, $+7$ triaxial rows)};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 22*\xscale, 2.82) {Recorded 44/56 intact};
+    \node[font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=white] at (\xzero + 50*\xscale, 2.82) {$+12$};
+    \node[anchor=west, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=newdark!90!black] at (\xzero + 56.6*\xscale, 2.82) {56/56 ($\kappa{=}243.8$)};
+
+    \fill[priorpale] (\xzero, 1.34) rectangle (\xzero + 49*\xscale, 2.06);
+    \draw[newdark!70, thick] (\xzero, 1.34) rectangle (\xzero + 49*\xscale, 2.06);
+    \fill[newdark] (\xzero + 49*\xscale, 1.34) rectangle (\xzero + 56*\xscale, 2.06);
+    \draw[newdark!85!black, very thick] (\xzero + 49*\xscale, 1.34) rectangle (\xzero + 56*\xscale, 2.06);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 1.70) {Continuous \texttt{AXI}\\($+7$ triaxial frames)};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 24.5*\xscale, 1.70) {Axisymmetric 49/56 intact};
+    \node[font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=white] at (\xzero + 52.5*\xscale, 1.70) {$+7$};
+    \node[anchor=west, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=newdark!90!black] at (\xzero + 56.6*\xscale, 1.70) {56/56 ($\mathbb{Q}$-design)};
+
+    \fill[priorpale] (\xzero, 0.22) rectangle (\xzero + 55*\xscale, 0.94);
+    \draw[newdark!70, thick] (\xzero, 0.22) rectangle (\xzero + 55*\xscale, 0.94);
+    \fill[newdark] (\xzero + 55*\xscale, 0.22) rectangle (\xzero + 56*\xscale, 0.94);
+    \draw[newdark!85!black, very thick] (\xzero + 55*\xscale, 0.22) rectangle (\xzero + 56*\xscale, 0.94);
+    \node[anchor=east, align=right, font=\fontsize{6.2}{7.0}\selectfont\bfseries] at (3.80, 0.58) {Rank-2 \texttt{DDE}\\(fixed trace / $+1$ rank-3)};
+    \node[font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!85!black] at (\xzero + 27.5*\xscale, 0.58) {Rank-2 55/56 intact};
+    \node[anchor=west, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=newdark!90!black] at (\xzero + 56.6*\xscale, 0.58) {56/56 (closes $\det\bD$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Third-order tissue-geometry recovery across 3D $b$-tensor protocols ($d = 3$, out of $56$ cubic components). \textbf{(a)}~Existing families leave explicit blind spaces: $28$D for \texttt{LTE}, $12$D ($44/56$) for recorded three-shape brain metadata~\cite{SHW19} (also losing scalar sensitivity at $k = 4$), $7$D ($49/56$) for continuous \texttt{AXI} (missing degree-$6$ $\Disc$), and $1$D ($55/56$, $\det\bD$) for variable-trace \texttt{DDE}~\cite{NSNRW21}. \textbf{(b)}~Theorems~\ref{thm:hierarchy}--\ref{thm:designs} and \S\ref{sec:brain-audit} keep all existing recoverable components intact while closing all three non-rank-$1$ blind spaces to $56/56$ cubic rank---lifting recorded brain metadata to $56/56$ ($\kappa = 243.80$) via $12$ added angular directions ($5$ axial plus $7$ Laguerre-optimal \mbox{$(2+\sqrt{3}):1:0$} triaxial frames; radial separation repeats them across $b$-shells).}\label{fig:mri-hierarchy}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{176,222,190}
+  \definecolor{opengray}{RGB}{236,238,242}
+  \definecolor{openborder}{RGB}{125,132,145}
+  \definecolor{blindred}{RGB}{186,38,38}
+  \definecolor{softred}{RGB}{246,204,204}
+  \definecolor{darkred}{RGB}{134,20,20}
+
+  \fill[opengray] (0.0, 8.58) rectangle (0.38, 8.82); \draw[openborder, dashed, thick] (0.0, 8.58) rectangle (0.38, 8.82);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (0.46, 8.70) {Open prior};
+
+  \fill[newdark] (2.65, 8.58) rectangle (3.03, 8.82); \draw[newdark, thick] (2.65, 8.58) rectangle (3.03, 8.82);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (3.11, 8.70) {Unique (This paper)};
+
+  \fill[softred] (6.45, 8.58) rectangle (6.83, 8.82);
+  \fill[pattern=north east lines, pattern color=blindred!65] (6.45, 8.58) rectangle (6.83, 8.82);
+  \draw[blindred, thick] (6.45, 8.58) rectangle (6.83, 8.82);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries, text=darkred] at (6.91, 8.70) {Fails (3 or 5 spectra)};
+
+  \fill[softred] (10.55, 8.58) rectangle (10.93, 8.82);
+  \fill[pattern=crosshatch, pattern color=blindred!80] (10.55, 8.58) rectangle (10.93, 8.82);
+  \draw[darkred, thick] (10.55, 8.58) rectangle (10.93, 8.82);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries, text=darkred] at (11.01, 8.70) {Fails ($d \ge 8$, min 3)};
+
+  \def\dxzero{4.10}
+  \def\dbin{1.18}
+
+  \begin{scope}[yshift=5.28cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 2.68) {(a) Prior literature on finite spectral mixtures across dimensions $d = 2, \dots, 9$};
+
+    \fill[opengray] (\dxzero, 1.48) rectangle (\dxzero + 8*\dbin, 2.34);
+    \draw[openborder, dashed, thick] (\dxzero, 1.48) rectangle (\dxzero + 8*\dbin, 2.34);
+    \node[anchor=east, align=right, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (3.95, 1.91) {Powder rank-1\\(variable trace)};
+    \node[align=center, font=\fontsize{6.0}{6.9}\selectfont\bfseries, text=black!65] at (\dxzero + 4.0*\dbin, 1.91) {?~~OPEN --- exact dimensional collapse threshold unresolved};
+
+    \fill[opengray] (\dxzero, 0.28) rectangle (\dxzero + 8*\dbin, 1.14);
+    \draw[openborder, dashed, thick] (\dxzero, 0.28) rectangle (\dxzero + 8*\dbin, 1.14);
+    \node[anchor=east, align=right, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (3.95, 0.71) {Axisymmetric or\\fixed known trace};
+    \node[align=center, font=\fontsize{6.0}{6.9}\selectfont\bfseries, text=black!65] at (\dxzero + 4.0*\dbin, 0.71) {?~~OPEN --- threshold \& minimal counterexample size unresolved};
+
+    \draw[black!75, thick] (\dxzero, 0.04) -- (\dxzero + 8*\dbin, 0.04);
+    \foreach \d [count=\i from 0] in {2, 3, 4, 5, 6, 7, 8, 9} {
+      \draw[black!60] (\dxzero + \i*\dbin, 0.04) -- (\dxzero + \i*\dbin, -0.06);
+      \node[anchor=north, font=\fontsize{6.2}{6.9}\selectfont] at (\dxzero + \i*\dbin + 0.5*\dbin, -0.05) {$d = \d$};
+    }
+    \draw[black!60] (\dxzero + 8*\dbin, 0.04) -- (\dxzero + 8*\dbin, -0.06);
+  \end{scope}
+
+  \draw[gray!45, thin] (0.0, 4.50) -- (13.54, 4.50);
+
+  \begin{scope}[yshift=0.0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 3.92) {(b) This paper (Theorem~1): sharp double phase transition across $d = 2, \dots, 9$};
+
+    \fill[newdark] (\dxzero, 2.02) rectangle (\dxzero + 2*\dbin, 2.94);
+    \draw[newdark!85!black, thick] (\dxzero, 2.02) rectangle (\dxzero + 2*\dbin, 2.94);
+    \fill[softred] (\dxzero + 2*\dbin, 2.02) rectangle (\dxzero + 8*\dbin, 2.94);
+    \fill[pattern=north east lines, pattern color=blindred!60] (\dxzero + 2*\dbin, 2.02) rectangle (\dxzero + 8*\dbin, 2.94);
+    \draw[blindred, very thick] (\dxzero + 2*\dbin, 2.02) rectangle (\dxzero + 8*\dbin, 2.94);
+    \draw[darkred, very thick] (\dxzero + 2*\dbin, 2.02) -- (\dxzero + 2*\dbin, 2.94);
+
+    \node[anchor=east, align=right, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (3.95, 2.48) {Powder rank-1\\(variable trace)};
+    \node[align=center, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=white] at (\dxzero + 1.0*\dbin, 2.48) {UNIQUE\\($d \le 3$)};
+    \node[align=center, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=darkred, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.4pt] at (\dxzero + 5.0*\dbin, 2.48) {FAILS FOR ALL $d \ge 4$\\(explicit 1-vs.-2 uniform split; 3 spectra)};
+    \node[anchor=south, font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=darkred] at (\dxzero + 2*\dbin, 3.00) {Threshold $d = 3 \mid 4$};
+
+    \fill[newdark] (\dxzero, 0.28) rectangle (\dxzero + 4*\dbin, 1.40);
+    \draw[newdark!85!black, thick] (\dxzero, 0.28) rectangle (\dxzero + 4*\dbin, 1.40);
+    \fill[softred] (\dxzero + 4*\dbin, 0.28) rectangle (\dxzero + 6*\dbin, 1.40);
+    \fill[pattern=north east lines, pattern color=blindred!65] (\dxzero + 4*\dbin, 0.28) rectangle (\dxzero + 6*\dbin, 1.40);
+    \draw[blindred, very thick] (\dxzero + 4*\dbin, 0.28) rectangle (\dxzero + 6*\dbin, 1.40);
+    \fill[softred] (\dxzero + 6*\dbin, 0.28) rectangle (\dxzero + 8*\dbin, 1.40);
+    \fill[pattern=crosshatch, pattern color=blindred!80] (\dxzero + 6*\dbin, 0.28) rectangle (\dxzero + 8*\dbin, 1.40);
+    \draw[darkred, very thick] (\dxzero + 6*\dbin, 0.28) rectangle (\dxzero + 8*\dbin, 1.40);
+    \draw[darkred, very thick] (\dxzero + 4*\dbin, 0.28) -- (\dxzero + 4*\dbin, 1.40);
+
+    \node[anchor=east, align=right, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (3.95, 0.84) {Axisymmetric or\\fixed known trace};
+    \node[align=center, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=white] at (\dxzero + 2.0*\dbin, 0.84) {UNIQUE ($d \le 5$)\\(all finite mixtures, incl.\ zeros)};
+    \node[align=center, font=\fontsize{5.5}{6.2}\selectfont\bfseries, text=darkred, fill=white, fill opacity=0.94, text opacity=1, inner sep=1.2pt] at (\dxzero + 5.0*\dbin, 0.84) {FAILS ($d = 6, 7$)\\min 5 spectra\\($K_4$ barrier)};
+    \node[align=center, font=\fontsize{5.5}{6.2}\selectfont\bfseries, text=darkred, fill=white, fill opacity=0.94, text opacity=1, inner sep=1.2pt] at (\dxzero + 7.0*\dbin, 0.84) {FAILS ($d \ge 8$)\\min 3 spectra\\(2-vs.-1 twin)};
+    \node[anchor=south, font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=darkred] at (\dxzero + 4*\dbin, 1.46) {Threshold $d = 5 \mid 6$};
+
+    \draw[black!75, thick] (\dxzero, 0.04) -- (\dxzero + 8*\dbin, 0.04);
+    \foreach \d [count=\i from 0] in {2, 3, 4, 5, 6, 7, 8, 9} {
+      \draw[black!60] (\dxzero + \i*\dbin, 0.04) -- (\dxzero + \i*\dbin, -0.06);
+      \node[anchor=north, font=\fontsize{6.2}{6.9}\selectfont\bfseries] at (\dxzero + \i*\dbin + 0.5*\dbin, -0.05) {$d = \d$};
+    }
+    \draw[black!60] (\dxzero + 8*\dbin, 0.04) -- (\dxzero + 8*\dbin, -0.06);
+
+    \draw[newdark, thick, ->] (\dxzero + 1.5*\dbin, -0.94) -- (\dxzero + 1.5*\dbin, -0.50);
+    \node[anchor=north, align=center, font=\fontsize{5.9}{6.8}\selectfont\bfseries, text=newdark!90!black, fill=priorpale!45, draw=newdark!70, rounded corners=2pt, inner sep=2.6pt] at (\dxzero + 4.0*\dbin, -0.96) {Physical $d = 3$ MRI sits just below both finite-spectrum collapse walls\\(yet continuous tensor laws already lose uniqueness at $d = 3$).};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact double dimensional phase transition for finite spectral mixtures on $\Sp^d$ (Theorem~\ref{thm:phase-transition}). \textbf{(a)}~Prior literature: although the spherical determinant identity~\cite{DGPPZ15} relates rank-$1$ powder projections to characteristic polynomials, the exact collapse dimensions and minimal counterexample support counts for finite spectral mixtures remained open. \textbf{(b)}~Theorem~\ref{thm:phase-transition} resolves both thresholds sharply across every $d \ge 2$: uniqueness holds iff $d \le 3$ under rank-$1$ probes (breaking at $d \ge 4$ with $3$ spectra) and iff $d \le 5$ under axisymmetric or fixed-trace probes (breaking at $d = 6,7$ with minimal support count $5$ via a $K_4$ edge-labeling obstruction, and at all $d \ge 8$ with minimal support count $3$).}\label{fig:phase-transition}
+\end{figure}
+
+Figures~\ref{fig:mri-hierarchy}--\ref{fig:phase-transition} and Table~\ref{tab:summary} summarize prior results alongside the five main theorems proved in this paper.
+
+\begin{table}[t!]
+\centering
+\caption{Summary of prior literature and main theorems proved across all dimensions $d \ge 2$ on $\Sp^d$ and in three-dimensional brain diffusion MRI.}\label{tab:summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Problem} & \textbf{Prior literature} & \textbf{This paper (Theorems~1--5)} \\
+\midrule
+Finite spectral mixtures across dimension $d$ & Spherical determinant identity~\cite{DGPPZ15}; open-cone uniqueness~\cite{FK94}; rank-$1$ degeneracy in $d=3$~\cite{Mit95}. & \textbf{Theorem~1:} Sharp double phase transition: rank-$1$ unique iff $d \le 3$ (3-spectrum split in $d \ge 4$); axial/fixed-trace unique iff $d \le 5$, failing in $d \ge 6$ with exact minimal support counts $5$ ($d=6,7$; $K_4$ proof) and $3$ ($d \ge 8$). All-$d$ ($d \ge 3$) continuous isotropic twins have simple-spectrum (3D triaxiality) probability diameter $1$. \\
+\midrule
+Repeated-eigenvalue blind spaces \& 3D MRI hierarchy & $k \le 2$ cumulants~\cite{CCSFN26,WKPS16}; rank-$2$ $k=3$ $\det$ null space~\cite{NSNRW21}; algebraic discriminant degrees~\cite{Dom11,Dom14}; Laguerre Vandermonde maximizer~\cite{Sch18,Sti85,Sze75,VA93}. & \textbf{Theorem~2:} Exact all-$d$ mirror-orbit diameter $2\tau^{m_d}\prod_{j=1}^{d-1} j^j/[d(d-1)]^{m_d}$ ($\tau^3/27$ at $(2+\sqrt{3}):1:0$ in $d=3$); full $d \ge 3$ hierarchy separating $\mathcal{M}_{\mathrm{rep}}^d$, $\mathcal{M}_{\mathrm{AXI}}^d$ (blind at $k=2$ oriented / $k=4$ scalar for $d \ge 4$), and rank-$\le r$; complete $d=3$ table (\texttt{3SHAPE} $44/56$, \texttt{AXI} $49/56$, \texttt{DDE} $55/56$, \texttt{TDE} $56/56$). \\
+\midrule
+Finite-$b$ contrast \& minimal-count full-rank designs & Rotational filter designs~\cite{JS26}; empirical nonparametric and parametric DTD ill-posedness~\cite{MSB26,PFHC26,RMdAT20}. & \textbf{Theorem~3 \& \S\ref{sec:cert}:} Exact 3D Fourier--Bessel contrast ($28.79\%$ under $(2+\sqrt{3}):1:0$ vs.\ exact $0\%$ on all axial probes); explicit $\mathbb{Q}$-certifiable minimal-count $56$-direction cubic and $7$-orbit degree-$6$ designs; $+12$ angular rows ($5$ axial, $7$ triaxial) lift recorded human brain metadata~\cite{SHW19} from $44/56$ to $56/56$ ($\kappa = 243.80$). \\
+\midrule
+Bounded-$b$ adaptive minimax rates \& Rician noise & Bounded-interval polynomial minimax theory~\cite{WY16}; empirical SNR studies~\cite{CPJJF19,RMdAT20}. & \textbf{Theorems~4--5:} Sharp adaptive Gaussian and known-$\sigma$ Rician minimax rate $\Theta(x^{-1}[\log x/\log\log x]^{2k})$ (halving to exponent $k$ under fixed trace), classified for all $d \ge 3, k \ge 1$ by the effective two-width aperture $w(\delta,\varepsilon; G)$; exact $1/2$ finite-$N$ error for $\mathbb{P}(\Disc_d(\bD) > \gamma)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Despite these advances, five fundamental mathematical and statistical questions on $\Sp^d$ have remained open:
+\begin{enumerate}
+  \item \textbf{Finite-spectrum identifiability thresholds across dimension $d$:} For which dimensions $d \ge 2$ do powder-averaged rank-$1$ or axisymmetric Laplace signals uniquely identify finite mixtures of unordered eigenvalue spectra, and what is the exact minimal counterexample size above each threshold?
+  \item \textbf{Sharp worst-case ambiguities under repeated-eigenvalue and axial probes:} Across all $d \ge 2$, how large can the ambiguity in orientation-sensitive moments remain when \emph{every} repeated-eigenvalue probe matches identically---even on a single fixed eigenvalue spectrum---and how do repeated-eigenvalue, axial, and rank-deficient blind spaces separate?
+  \item \textbf{Per-tensor optimal encoding and explicit rational minimal-count designs:} Which trace-normalized encoding spectrum maximizes sensitivity along axial-blind invariants (specializing to $(2+\sqrt{3}):1:0$ in $d = 3$), and what explicit minimal-count rational designs achieve full cubic ($56/56$) and degree-$6$ invariant ($7/7$) rank uniformly across small triaxiality apertures?
+  \item \textbf{Sharp adaptive bounded-strength minimax laws:} Under $N$ adaptive noisy (Gaussian or known-$\sigma$ Rician magnitude) observations bounded by $\Tr(\bB) \le b_{\max}$ and independent rank/axial aperture caps $(\delta,\varepsilon)$, what are the exact minimax rates for arbitrary homogeneous polynomial moments $\mathbb{E}_P[G(\bD)]$ versus discontinuous threshold probabilities $\mathbb{P}(\Disc_d(\bD) > \gamma)$?
+  \item \textbf{Empirical reality check in human brain MRI:} How do recorded three-shape human brain $b$-tensor protocols~\cite{SHW19} behave in exact algebraic rank, metadata decoding, minimal full-rank angular completion, and finite-SNR single-coil Rician detection?
+\end{enumerate}
+
+\subsection*{Attribution and Scope Conventions}
+Strict attribution and scope precision are maintained throughout:
+\begin{itemize}
+  \item \textbf{Prior-work attribution:} Stieltjes~\cite{Sti85}, Schur~\cite{Sch18}, Szeg\H{o}~\cite[\S6.7]{Sze75}, and Van Assche~\cite[\S3.2]{VA93} established the classical simplex Vandermonde / generalized Laguerre $L_{d-1}^{(1)}$ root maximizer; Dunkl et al.~\cite[Lemma~3 and Theorem~14]{DGPPZ15} established the spherical inverse-determinant transform identity; Domokos~\cite[Proposition~7.1]{Dom11} and~\cite[Theorem~4.1 and Corollary~5.3]{Dom14} established the $7$-dimensional $SO(3)$ cubic module and minimal degrees of symmetric-matrix discriminant ideals; Faraut and Kor\'anyi~\cite{FK94} established open-cone Laplace uniqueness; Cuesta-Albertos, Fraiman, and Ransford~\cite{CFR07} established projective-density Cram\'er--Wold uniqueness; Ning et al.~\cite{NSNRW21} identified the $d = 3$ variable-trace rank-$2$ determinant obstruction; Westin et al.~\cite{WKPS16}, Herberthson et al.~\cite{HBD21}, Coelho et al.~\cite{CCSFN26}, and Jespersen and Szczepankiewicz~\cite{JS26} developed $k \le 2$ cumulant geometry and triaxial rotation spaces; and Wu and Yang~\cite{WY16} developed bounded-interval moment minimax foundations. The new contributions of this paper are the inverse-problem interpretations, the sharp finite-mixture dimensional phase transitions and minimal support counts ($d \le 3$ vs.\ $d \ge 4$; $d \le 5$ vs.\ $d \ge 6$; $5$ in $d = 6,7$ and $3$ in $d \ge 8$), the exact probe-indistinguishable mirror-orbit and continuous isotropic twins, the explicit rational and uniform-aperture minimal-count designs, the adaptive bounded-strength minimax rate theorems, and the empirical human brain protocol-metadata completion.
+  \item \textbf{Lab-frame mirror asymmetry (not molecular chirality):} Because every improper reflection $\bM \in O(d) \setminus SO(d)$ satisfies $\bM\bD\bM^\top = (-\bM)\bD(-\bM)^\top$ (with $-\bM \in SO(d)$ whenever $d$ is odd), the mirror-orbit twins characterize \emph{lab-frame reflection-antisymmetric orientational asymmetry} relative to a fixed axis $\bv$, rather than intrinsic molecular chirality.
+  \item \textbf{Powder uniqueness versus orientations:} Theorem~\ref{thm:phase-transition}(2)--(3) identifies unordered \emph{eigenvalue spectra} within the finite-spectrum class; powder-averaged data never determine tensor orientations.
+  \item \textbf{Synthetic versus empirical contrast:} All twin signal contrasts ($|\Delta S|$ and pair-mean percentage $|\Delta S|/\bar{S}$) are synthetic benchmarks, explicitly separated from empirical metadata audits of the recorded human brain protocol~\cite{SHW19}.
+\end{itemize}
+
+\FloatBarrier
+
+\section{Sharp Double Dimensional Phase Transition and All-\texorpdfstring{$d$}{d} Continuous Twins}\label{sec:phase-transition}
+
+Let $\Sym(d)$ carry the Frobenius inner product $\langle \bX, \bY \rangle = \Tr(\bX\bY)$ and an orthonormal basis of dimension $d(d+1)/2$. For $\bX \in \Sym(d)$ with eigenvalues $\lambda_1 \ge \dots \ge \lambda_d$, define
+\[
+m_d := \frac{d(d-1)}{2}, \qquad V(\bX) := \prod_{1 \le i < j \le d} |\lambda_i - \lambda_j|, \qquad \Disc_d(\bX) := V(\bX)^2.
+\]
+Let $\bn \sim \Unif(S^{d-1})$ be a uniform unit vector in $\mathbb{R}^d$ independent of $\bD \sim P$. Powder-averaged rank-$1$ Laplace data $b \mapsto \mathbb{E}[e^{-b\,\bn^\top\bD\bn}]$ ($b > 0$) uniquely determine the scalar law of $Y := \bn^\top\bD\bn$, while powder-averaged continuous axial data $(t, s) \mapsto \mathbb{E}[e^{-t\Tr(\bD) - s\,\bn^\top\bD\bn}]$ on an open positive wedge determine the joint law of $(\Tr(\bD), Y)$ by bivariate Laplace uniqueness (and rank-$1$ data already suffice whenever $\Tr(\bD) \equiv \tau$ is constant).
+
+\begin{maintheorem}[Sharp Double Dimensional Phase Transition: $d \le 3$ vs.\ $d \ge 4$ and $d \le 5$ vs.\ $d \ge 6$]\label{thm:phase-transition}
+Let $P$ be a probability distribution on $\Sp^d$.
+\begin{enumerate}
+  \item \emph{(Spherical determinant identity; cf.\ \cite[Lemma~3 and Theorem~14]{DGPPZ15})} For every $d \ge 2$, $\bD \in \Sp^d$, and $z > \|\bD\|_{\mathrm{op}}$,
+  \begin{equation}\label{eq:sph-det}
+  \mathbb{E}_{\bn \sim S^{d-1}}\!\left[(z - \bn^\top\bD\bn)^{-d/2}\right] = \det(z\bI - \bD)^{-1/2} = \prod_{l=1}^d (z - \lambda_l)^{-1/2}.
+  \end{equation}
+  For compactly supported laws, equality of this transform for large $z$ is equivalent to equality of the law of $Y = \bn^\top\bD\bn$.
+  \item \emph{(Variable-trace rank-$1$ phase transition: $d \le 3$ vs.\ $d \ge 4$)} Without trace information, powder-averaged rank-$1$ signals uniquely identify every \emph{globally} finite mixture of unordered eigenvalue spectra if and only if $d \le 3$. (Conditioning on trace is essential for trace-conditional finiteness: without it, even in $d = 2$ a fixed non-scalar spectrum matches the rank-$1$ projection law of a random scalar $Y\bI$, which has a single spectrum conditional on each trace.) For every $d \ge 4$, uniqueness fails via an explicit $1$-versus-$2$ positive-weight twin: in $d = 4$, for any $0 \le a < b < c$, $\delta_{(a,a,c,c)}$ and $\frac{b-a}{c-a}\delta_{(a,a,b,b)} + \frac{c-b}{c-a}\delta_{(b,b,c,c)}$ induce the exact same distribution $\Unif[a,c]$ for $Y$ (and appending $d - 4$ common positive eigenvalues extends the counterexample to every $d \ge 4$).
+  \item \emph{(Axisymmetric / fixed-trace phase transition: $d \le 5$ vs.\ $d \ge 6$, and exact minimal support counts)} Under continuous axial signals (determining the joint law of $(\Tr(\bD), Y)$; rank-$1$ signals already suffice when $\Tr(\bD) \equiv \tau$ is known constant), every mixture whose unordered spectrum law is finitely supported (or finitely supported conditionally at almost every trace $\tau$, including zero eigenvalues) is uniquely identified if and only if $d \le 5$. In every $d \ge 6$, finite (or trace-conditionally finite) simple-spectrum mixtures remain identifiable, yet universal finite-spectrum uniqueness fails via an explicit strictly positive-definite trace-$24$ twin pair in $d = 6$ (writing $[abc] := (a,a,b,b,c,c)$):
+  \begin{equation}\label{eq:d6-twin}
+  P_+ := \frac{9}{25}\delta_{[147]} + \frac{16}{25}\delta_{[246]}, \qquad P_- := \frac{10}{25}\delta_{[156]} + \frac{10}{25}\delta_{[237]} + \frac{5}{25}\delta_{[345]};
+  \end{equation}
+  lifting each spectrum to Haar orientations $\bR\diag(\blam)\bR^\top$ yields two distinct rotationally invariant laws with identical $Y$-laws and identical signals across \emph{all} oriented axisymmetric probes $\bB = t\bI + s\,\bu\bu^\top$ (extended to every $d > 6$ by appending $d - 6$ common positive eigenvalues, and rescaled to any $\tau > 0$). Moreover, the exact minimal total number of distinct spectra in a fixed-trace (or continuous axial) ambiguity is \textbf{five} in $d = 6$ and $d = 7$ (even allowing zero eigenvalues), and \textbf{three} in every dimension $d \ge 8$---attained in $d = 8$ at trace $28$ (writing $[abcd] := (a,a,b,b,c,c,d,d)$) by the positive-definite $2$-versus-$1$ twin
+  \begin{equation}\label{eq:d8-twin}
+  Q_+ := \frac{1}{3}\delta_{[2345]} + \frac{2}{3}\delta_{[1256]}, \qquad Q_- := \delta_{[1346]}
+  \end{equation}
+  (and in every $d > 8$ by appending $d - 8$ common positive eigenvalues).
+  \item \emph{(All-$d$ continuous pure-degenerate vs.\ pure-simple isotropic twins, $d \ge 3$)} For every $d \ge 3$, fix any nonzero traceless matrix $\bA$ with a repeated eigenvalue ($\Disc_d(\bA) = 0$) and any nonzero traceless simple-spectrum matrix $\bC$ ($\Disc_d(\bC) > 0$). Drawing independent $\bn, \bmv \sim \Unif(S^{d-1})$ and $\bR \sim \Haar(SO(d))$, set $X_{\bA} := \bn^\top\bA\bn$ and $X_{\bC} := \bmv^\top\bC\bmv$. For all small $\varepsilon > 0$, the two rotationally invariant trace-$1$ distributions in $\Spp^d$,
+  \begin{equation}\label{eq:cont-twins}
+  \bD_1 := \frac{1}{d}\bI + \varepsilon X_{\bC}\,\bR\bA\bR^\top, \qquad \bD_2 := \frac{1}{d}\bI + \varepsilon X_{\bA}\,\bR\bC\bR^\top,
+  \end{equation}
+  produce identical signals for every axial probe $\bB = t\bI + s\,\bu\bu^\top$, while $\mathbb{P}(\Disc_d(\bD_1) > 0) = 0$ and $\mathbb{P}(\Disc_d(\bD_2) > 0) = 1$, proving exact simple-spectrum (triaxiality at $d = 3$) probability diameter $1$ (minimax error $1/2$). Conversely, any fixed pair of distinct finite mixtures of fixed oriented matrices in $\Sp^d$ is distinguished by almost every rank-$1$ ray (depending on the pair).
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+(1) Converting $\int_{\mathbb{R}^d} e^{-\frac{1}{2}\bx^\top(z\bI - \bD)\bx}\,d\bx = (2\pi)^{d/2}\det(z\bI - \bD)^{-1/2}$ to spherical coordinates $\bx = r\bn$ gives~\eqref{eq:sph-det} (retaining $\lambda_l = 0$ as a genuine pole at $z = 0$). Expanding at $z = \infty$ yields $\sum_{k=0}^\infty \binom{k + d/2 - 1}{k} z^{-k - d/2}\mathbb{E}[Y^k]$ with strictly positive binomial coefficients, so equality at large $z$ is equivalent to equality of all moments---and hence the compactly supported law---of $Y$.
+
+For any spectrum $\blam$, factor its monic characteristic polynomial as $\prod_{l=1}^d (z - \lambda_l) = R_{\blam}(z) Q_{\blam}(z)^2$ with $R_{\blam}$ monic square-free. Grouping a signed difference of finite mixtures by $R$, distinct monic square-free polynomials define distinct square classes in $\mathbb{R}(z)$, so their inverse square roots $R(z)^{-1/2}$ are linearly independent over $\mathbb{R}(z)$ (realizing the multiquadratic Galois embedding via the positive analytic branch at large $z$). Within each fixed-$R$ class, all $Q_m$ share the same degree $(d - \deg R)/2$, and the sole condition for non-identifiability is a nontrivial rational identity $\sum_m w_m / Q_m(z) \equiv 0$ (whose leading $z^{-\deg Q}$ coefficient forces $\sum_m w_m = 0$, yielding Jordan splitting into two equal-mass probability mixtures).
+
+(2) Without trace conditioning, $d \le 3$ forces $\deg Q \le 1$, so distinct $Q_m$ have distinct simple poles and cannot satisfy $\sum_m w_m / Q_m \equiv 0$. At $d = 4$, for $\diag(a,a,c,c)$ and $\bn \sim \Unif(S^3)$, the pair $n_3^2 + n_4^2 \sim \mathrm{Beta}(1,1) = \Unif[0,1]$ yields $Y \sim \Unif[a,c]$, which splits positively at any $b \in (a,c)$ into $\frac{b-a}{c-a}\Unif[a,b] + \frac{c-b}{c-a}\Unif[b,c]$. Multiplying by $(z - \lambda_0)^{-1/2}$ extends the counterexample to every $d \ge 4$.
+
+(3) Conditioned on fixed trace $\tau > 0$ ($\tau = 0$ forces the zero spectrum), $d \le 5$ forces $\deg Q \le 2$, and the roots of every $Q_m$ in a fixed-$R$ class sum to the same value $S := \frac{1}{2}(\tau - \sum_{R(r)=0} r)$. If $\deg Q \le 1$, then $Q$ is uniquely fixed by $S$; if $\deg Q = 2$, sharing \emph{any} pole (including $0$ or a double pole $S/2$) forces identical $Q$. Thus distinct $Q_m$ have pairwise disjoint pole sets, making $\{1/Q_m\}$ linearly independent. At $d = 6$, setting $y := z - 4$, the displayed $2$-versus-$3$ positive-definite trace-$24$ mixtures~\eqref{eq:d6-twin} satisfy
+\begin{align*}
+\frac{9}{y(y^2 - 9)} + \frac{16}{y(y^2 - 4)} &= \frac{25y^2 - 180}{y(y^2 - 9)(y^2 - 4)} \\
+&= \frac{10}{(y+3)(y-1)(y-2)} + \frac{10}{(y+2)(y+1)(y-3)} + \frac{5}{y(y^2 - 1)},
+\end{align*}
+verified directly by multiplying by $y(y^2-1)(y^2-4)(y^2-9)$ (both sides equal $(25y^2 - 180)(y^2 - 1)$). Appending common positive eigenvalues extends the failure to every $d > 6$.
+
+To prove minimality of five spectra at $d = 6,7$ and three spectra for all $d \ge 8$, cancel common terms; any nontrivial relation in a fixed-$R$ class requires $\deg Q \ge 3$. In both $d = 6$ and $d = 7$, every fixed square class satisfies $\deg Q \le 3$, forcing $\deg Q = 3$ (fixed-sum triples after factoring out $R$). No triple can contain a repeated root $a$: cancelling its pole of order $\ge 2$ would require another triple sharing the repeated root $a$, hence the same third root $S - 2a$, contradiction. Thus every triple has three distinct roots (possibly including $0$), and any two distinct triples share at most one root. Because every root must appear in at least two triples for residue cancellation, each triple must intersect at least three other triples, forcing at least $4$ triples. If there were exactly $4$ triples, every pair would share exactly one root and every root would appear in exactly two triples, defining a labeling of the $6$ edges of the complete graph $K_4$ by $6$ distinct real numbers with all four vertex-incident edge sums equal to $S$. Adding the two vertex sums at the endpoints of any edge $e$ and subtracting the other two vertex sums cancels the four adjacent edges and leaves $2\ell(e) - 2\ell(e_{\mathrm{opp}}) = 0$, contradicting distinctness of $\ell(e)$ and $\ell(e_{\mathrm{opp}})$. Hence at least $5$ distinct spectra are necessary in $d = 6,7$, attained by~\eqref{eq:d6-twin} (and by appending one common positive eigenvalue in $d = 7$). In $d = 8$, let $L(z) := \prod_{j=1}^6 (z - j)$. Direct expansion gives the identity
+\[
+(z-1)(z-6) + 2(z-3)(z-4) = 3z^2 - 21z + 30 = 3(z-2)(z-5).
+\]
+Dividing by $3L(z)$ yields
+\[
+\frac{1}{3\,(z-2)(z-3)(z-4)(z-5)} + \frac{2}{3\,(z-1)(z-2)(z-5)(z-6)} = \frac{1}{(z-1)(z-3)(z-4)(z-6)},
+\]
+proving $Q_+ \equiv Q_-$ at trace $28$ with $3$ distinct spectra (extended to all $d > 8$ by appending common positive eigenvalues). Because a single spectrum determines its characteristic polynomial uniquely via inverse squaring of $\det(z\bI - \bD)^{-1/2}$, no two-spectrum ambiguity exists in any dimension, proving $3$ is sharp for all $d \ge 8$.
+
+(4) For small $\varepsilon$, $\bD_1, \bD_2 \in \Spp^d$ with trace $1$. Because $X_{\bA} = \bn^\top\bA\bn$ is a nonconstant polynomial on $S^{d-1}$, $\mathbb{P}(X_{\bA} = 0) = 0$, so $\Disc_d(\bD_2) = \varepsilon^{2m_d} X_{\bA}^{2m_d} \Disc_d(\bC) > 0$ almost surely while $\Disc_d(\bD_1) \equiv 0$. For any axial probe $\bB = t\bI + s\,\bu\bu^\top$, $\tilde{\bn} := \bR^\top\bu \sim \Unif(S^{d-1})$ is independent of $X_{\bA}, X_{\bC}$, giving
+\[
+\langle \bB, \bD_1 \rangle \stackrel{d}{=} t + \frac{s}{d} + \varepsilon s X_{\bA} X_{\bC} \stackrel{d}{=} \langle \bB, \bD_2 \rangle.
+\]
+Finally, for any fixed pair of distinct finite oriented mixtures with combined support $\{\bD_1, \dots, \bD_M\}$, the union of proper quadratic zero sets $\{\bg \in S^{d-1} : \bg^\top(\bD_i - \bD_j)\bg = 0\}$ ($i \ne j$) has measure zero, so almost every rank-$1$ ray separates all exponents and distinguishes the pair by one-dimensional Laplace uniqueness.
+\end{proof}
+
+\section{All-Dimension Mirror-Orbit Diameter and Probe Blind-Space Hierarchy}\label{sec:hierarchy}
+
+Let $\mathcal{H}_k(\Sym(d)) := \mathbb{R}[\Sym(d)]_k$ denote homogeneous degree-$k$ polynomials on $\Sym(d)$ (dimension $\binom{d(d+1)/2 + k - 1}{k}$), and for any subset $\mathcal{M} \subset \Sp^d$ let $\mathcal{I}_k(\mathcal{M}) := \{F \in \mathcal{H}_k : F|_{\mathcal{M}} \equiv 0\}$.
+
+\begin{lemma}[From algebraic kernels to full-signal smooth non-identifiability]\label{lem:kernel-to-density}
+For any subset $\mathcal{M} \subset \Sp^d$, any nonzero $F \in \mathcal{I}_k(\mathcal{M})$, and any nonempty open ball $U \subset \Spp^d$ (or relative interior ball in a fixed-trace slice when $F$ is shift-invariant), choose $\rho \in C_c^\infty(U)$ with $\int \rho = 1$, set $\nu := F(\partial)\rho$, and choose a separate smooth probability density $\pi \in C_c^\infty(U)$ strictly positive on $\supp(\rho)$. For sufficiently small $\eta_0 > 0$, $\pi_\pm := \pi \pm \eta_0 \nu \in C_c^\infty(U)$ are two distinct smooth probability densities satisfying $S_{\pi_+}(\bB) = S_{\pi_-}(\bB)$ for every $\bB \in \mathcal{M}$ and $\mathbb{E}_{\pi_+}[F(\bD)] \ne \mathbb{E}_{\pi_-}[F(\bD)]$.
+\end{lemma}
+
+\begin{proof}
+Integration by parts gives $\mathcal{L}[\nu](\bB) = F(\bB)\mathcal{L}[\rho](\bB) \equiv 0$ on $\mathcal{M}$, $\int \nu = 0$, and $\int F\,\nu = (-1)^k \sum_{|\alpha|=k} \alpha! f_\alpha^2 \ne 0$. Because $\nu \in C_c^\infty(\supp(\rho))$ is bounded and $\pi$ has a strictly positive lower bound on $\supp(\rho)$, the densities satisfy $\pi \pm \eta_0 \nu \ge 0$ for all sufficiently small $\eta_0 > 0$.
+\end{proof}
+
+For a fixed unit vector $\bv \in S^{d-1}$, define the Krylov determinant
+\[
+J_{\bv}(\bX) := \det[\bv, \bX\bv, \dots, \bX^{d-1}\bv],
+\]
+which is homogeneous of degree $m_d = d(d-1)/2$ in $\bX$ and satisfies $J_{\bv}(\bX) = \pm V(\bX)\prod_{l=1}^d v_l$ in an oriented eigenframe of $\bX$.
+
+\begin{maintheorem}[All-$d$ Sharp Repeated-Eigenvalue Mirror Diameter and Complete Probe Hierarchy]\label{thm:hierarchy}
+Let $d \ge 2$ and fix a unit vector $\bv \in S^{d-1}$.
+\begin{enumerate}
+  \item \emph{(Exact all-$d$ sharp repeated-eigenvalue mirror-orbit diameter)} Over all pairs of probability laws on a fixed single-spectrum $SO(d)$-orbit (with Vandermonde $V$) matching \emph{every} repeated-eigenvalue probe $\bB \in \mathcal{M}_{\mathrm{rep}}^d := \{\bB \in \Sp^d : \Disc_d(\bB) = 0\}$ identically, the exact worst-case diameter of $\mathbb{E}[J_{\bv}(\bD)]$ is $2d^{-d/2} V$, attained by $SO(d-1)_{\bv}$-orbit mirror twins $\mu_+, \mu_-$ (disjoint whenever $V > 0$; at $V = 0$ the diameter vanishes). Over all positive-semidefinite distributions of fixed trace $\Tr(\bD) \equiv \tau$, using the classical Stieltjes--Schur--Szeg\H{o}--Van Assche simplex Vandermonde maximizer ($\lambda_d^* = 0$ and $\lambda_1^*, \dots, \lambda_{d-1}^*$ equal to the zeros of $L_{d-1}^{(1)}(z)$ divided by $d(d-1)$~\cite{Sch18,Sti85,Sze75,VA93}), the exact supremum diameter is
+  \begin{equation}\label{eq:sharp-diam}
+  \sup_{P_+, P_-} \big|\mathbb{E}_{P_+}[J_{\bv}(\bD)] - \mathbb{E}_{P_-}[J_{\bv}(\bD)]\big| = 2\tau^{m_d} d^{-d/2} V_{\max}(d) = 2\tau^{m_d} \frac{\prod_{j=1}^{d-1} j^j}{[d(d-1)]^{m_d}},
+  \end{equation}
+  with exact minimax absolute error half the diameter (attained by the zero estimator; at $d = 3$, this equals $\tau^3/27$ and $\tau^3/54$, attained on the unique Vandermonde-maximizing rank-$2$ ratio $(2+\sqrt{3}):1:0$).
+  \item \emph{(Three distinct probe families in general dimension $d \ge 3$)}
+  \begin{itemize}
+    \item \textbf{Full repeated-eigenvalue probes $\mathcal{M}_{\mathrm{rep}}^d$:} First oriented blind degree is $m_d = d(d-1)/2$ (witnessed by $J_{\bv}$); first $SO(d)$-invariant scalar blind degree is $2m_d = d(d-1)$ (witnessed by $\Disc_d$; algebraic minimal degrees established in~\cite[Theorem~4.1 and Corollary~5.3]{Dom14}).
+    \item \textbf{Narrow axial probes $\mathcal{M}_{\mathrm{AXI}}^d := \{t\bI + s\,\bn\bn^\top\}$ ($d \ge 3$):} Exact oriented degree-$k$ image dimension for every $k \ge 1$ is
+    \[
+    N_{\mathrm{AXI}, d}(k) = \left(\sum_{j=0}^k \binom{d + 2j - 1}{2j}\right) - 1.
+    \]
+    For every $d \ge 4$, $\mathcal{M}_{\mathrm{AXI}}^d$ loses oriented moments already at $k = 2$ (blind dimension $d(d+1)(d-3)(d+2)/12$) and loses its first $SO(d)$-invariant scalar already at $k = 4$ (witnessed by $\Tr(\bX_0^4) - \frac{d^2 - 3d + 3}{d(d-1)}\Tr(\bX_0^2)^2 \equiv 0$ on $\mathcal{M}_{\mathrm{AXI}}^d$, where $\bX_0 := \bX - \frac{1}{d}(\Tr\bX)\bI$).
+    \item \textbf{Rank-$\le r$ probes ($1 \le r < d$) and unions:} First missing degree is $r + 1$ (both oriented and scalar, witnessed by $(r+1)\times(r+1)$ principal minors and $e_{r+1}$). Under fixed known trace $\tau$, the shift $\bB \mapsto \bB - \lambda_{\min}(\bB)\bI$ recovers all probes from rank $\le d - 1$. Under variable trace, the union of rank-$\le (d-1)$ and repeated-eigenvalue probes retains exact blind directions starting at degrees $d + m_d$ (oriented: $\det\cdot J_{\bv}$) and $d + 2m_d$ (scalar: $\det\cdot\Disc_d$).
+  \end{itemize}
+  \item \emph{(Complete $d = 3$ multidimensional diffusion MRI hierarchy)} At $d = 3$, $\mathcal{M}_{\mathrm{rep}}^3 = \mathcal{M}_{\mathrm{AXI}}^3$; at unit trace $\Tr(\bQ) = 1$, writing $\bQ(s,\bn) = \frac{1}{3}\bI + s(\bn\bn^\top - \frac{1}{3}\bI)$ identifies $s = b_\Delta \in [-1/2, 1]$ (equivalently, in the traceless-split form $t\bI + s(\bn\bn^\top - \frac{1}{3}\bI)$ the ratio is $s/t \in [-3/2, 3]$, whereas in $t\bI + s\,\bn\bn^\top$ it is $s/t \in [-1, \infty]$). Setting $N_{\mathcal{M}}(k) := \dim(\mathcal{H}_k/\mathcal{I}_k(\mathcal{M}))$, $N_{\mathcal{M}}^{SO(3)}(k) := \dim(\mathcal{H}_k^{SO(3)}/(\mathcal{I}_k(\mathcal{M})\cap\mathcal{H}_k^{SO(3)}))$, $u(\bB) := \Tr(\bB_0^2)$, and $v(\bB) := \Tr(\bB_0^3)$, the six encoding families obey Table~\ref{tab:d3-hierarchy}:
+  \begin{itemize}
+    \item \texttt{LTE} ($\rank \le 1$): $N_{\mathrm{LTE}}(k) = (k+1)(2k+1)$ ($6/6, 15/21, 28/56$); $N_{\mathrm{LTE}}^{SO(3)}(k) = 1$.
+    \item \texttt{3SHAPE} (three-shape \texttt{LTE+PTE+STE}, $s = b_\Delta \in \{1, -1/2, 0\}$): for $k \ge 2$, indexing even-harmonic $SO(3)$ sectors by $L = 2r$ ($r = 0, 1, \dots, k$, dimension $4r + 1$), the sector multiplicities are $\min(3, k)$ ($r = 0$), $\min(2, k)$ ($r = 1$), and $\min(2, k - r + 1)$ ($r \ge 2$), giving $44/56$ at $k = 3$ (missing the $7$D $\ell = 3$ kernel $J_{\bv}$ plus the $5$D $\ell = 2$ traceless matrix cubic $\mathbf{H}(\bB) := (3u(\bB) - \Tr(\bB)^2)\bB_0 - 3\Tr(\bB)(\bB_0^2)_0$) and first scalar loss at $k = 4$ ($3/4$).
+    \item \texttt{AXI} (all $b_\Delta \in [-1/2, 1]$): $N_{\mathrm{AXI}}(k) = \frac{1}{6}(k+1)(4k^2 + 11k + 6) - 1$ ($49/56$ at $k = 3$, exact $7$D $\ell = 3$ kernel $J_{\bv} \in \Sym^3(\mathbf{5})$, cf.~\cite[Proposition~7.1]{Dom11}), and first scalar loss at $k = 6$ ($6/7$) via $\Disc(\bB_0) = \frac{1}{2}u^3 - 3v^2 = 0$.
+    \item \texttt{DDE} ($\rank \le 2$, $\det\bB = 0$, crediting~\cite{NSNRW21} at $k = 3$): $N_{\mathrm{DDE}}(k) = \binom{k+5}{5} - \binom{k+2}{5}$ ($55/56$ at $k = 3$, strictly complementary to \texttt{AXI}), first scalar loss at $k = 3$ ($2/3$); union \texttt{DDE} $\cup$ \texttt{AXI} first fails at $k = 6$ (oriented, $7$D: $455/462$) and $k = 9$ (scalar, $11/12$: $\det\cdot\Disc$).
+    \item Open triaxial \texttt{TDE} achieves full rank $\binom{k+5}{5}$ and all-order uniqueness for arbitrary finite measures on $\Sp^3$~\cite{FK94}; projective-density cones yield uniqueness for compactly supported (or moment-determinate) laws~\cite{CFR07}.
+  \end{itemize}
+\end{enumerate}
+\end{maintheorem}
+
+\begin{table}[tbp]
+\centering
+\caption{Exact algebraic recovery ranks across the three-dimensional $b$-tensor encoding hierarchy (Theorem~\ref{thm:hierarchy}(3), certified over $\mathbb{Q}$).}\label{tab:d3-hierarchy}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+$d = 3$ Encoding Family & $k{=}1$ & $k{=}2$ & $k{=}3$ & Pow.\ $3$ & Pow.\ $4$ & Pow.\ $6$ & First Blind Order (Ori.\ / Pow.) \\
+\midrule
+\texttt{LTE} ($\rank \le 1$) & 6/6 & \textbf{15/21} & 28/56 & 1/3 & 1/4 & 1/7 & $k=2$ ($6$D) / $k=2$ ($1$D) \\
+\texttt{3SHAPE} (\texttt{LTE+PTE+STE}) & 6/6 & 21/21 & \textbf{44/56} & 3/3 & \textbf{3/4} & 3/7 & $k=3$ ($12$D) / $k=4$ ($1$D) \\
+\texttt{AXI} (all $b_\Delta \in [-1/2,1]$) & 6/6 & 21/21 & \textbf{49/56} & 3/3 & 4/4 & \textbf{6/7} & $k=3$ ($7$D $\ell=3$) / $k=6$ ($\Disc$) \\
+\texttt{DDE} ($\rank \le 2$, var.\ trace) & 6/6 & 21/21 & \textbf{55/56} & \textbf{2/3} & 3/4 & 4/7 & $k=3$ ($\det$) / $k=3$ ($\det$) \\
+\texttt{DDE} $\cup$ \texttt{AXI} (var.\ trace) & 6/6 & 21/21 & 56/56 & 3/3 & 4/4 & 7/7 & $k=6$ ($7$D) / $k=9$ ($\det\cdot\Disc$) \\
+\texttt{TDE} (open triaxial) & 6/6 & 21/21 & \textbf{56/56} & 3/3 & 4/4 & \textbf{7/7} & \textbf{None (full all-order)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+(1) By AM--GM on $\sum_{l=1}^d v_l^2 = 1$, $|J_{\bv}(\bD)| = V(\bD)\prod_{l=1}^d |v_l| \le d^{-d/2} V(\bD)$, attained when $|v_l| = d^{-1/2}$. Average an attaining $\bD_0$ over the subgroup $SO(d-1)_{\bv}$ fixing $\bv$ to form $\mu_+$, and let $\mu_-$ be its image under any reflection fixing $\bv$ (independent of reflection choice since any two differ by an element of $SO(d-1)_{\bv}$). Then $J_{\bv}$ takes opposite values $\pm d^{-d/2} V$ on $\mu_\pm$. For \emph{every} repeated-eigenvalue probe $\bB \in \mathcal{M}_{\mathrm{rep}}^d$, its repeated eigenspace has dimension $\ge 2$, hence contains a unit vector $\bw \perp \bv$. The reflection $\bM_{\bw} = \bI - 2\bw\bw^\top$ commutes with $\bB$, fixes $\bv$, and exchanges $\mu_+ \leftrightarrow \mu_-$, proving $S_{\mu_+}(\bB) \equiv S_{\mu_-}(\bB)$.
+
+At trace $1$, any non-degenerate maximizer of $V(\bQ)$ has $\lambda_d = 0$ (otherwise subtracting $\lambda_d\bI$ and dividing by $1 - d\lambda_d < 1$ strictly scales every pairwise gap upward). On the open simplex $x_1 > \dots > x_{d-1} > 0$, $\sum_{i=1}^{d-1} x_i = 1$, $\sum \log x_i + \sum_{i < j} \log(x_i - x_j)$ is strictly concave and diverges to $-\infty$ at the boundary; multiplying the Lagrange stationarity equations $x_i^{-1} + \sum_{j \ne i}(x_i - x_j)^{-1} = \mu$ by $x_i$ and summing gives $\mu = (d-1) + \binom{d-1}{2} = m_d$. Setting $p(x) = \prod_{i=1}^{d-1}(x - x_i)$ yields $x p'' + (2 - 2m_d x)p' + 2m_d(d-1)p = 0$, identifying $x_i = z_i/(2m_d) = z_i/[d(d-1)]$ where $z_i$ are the zeros of $L_{d-1}^{(1)}(z)$~\cite{Sch18,Sti85,Sze75,VA93}. For the monic unscaled Laguerre polynomial $P_n$ ($n = d - 1$), $\prod z_i = (n+1)!$, and the three-term derivative relation $zP_n' = nP_n + n(n+1)P_{n-1}$ gives the resultant recursion $|\Res(P_n, P_{n-1})| = [(n-1)n]^{n-1}|\Res(P_{n-1}, P_{n-2})|$, yielding monic discriminant $\prod_{j=1}^n j^j(j+1)^{j-1}$. Including $\lambda_d = 0$ multiplies $V^2$ by $((n+1)!)^2$, and dividing all $d$ roots by $2m_d = d(d-1)$ yields $V_{\max}(d)^2 = d^d \prod_{j=1}^{d-1} j^{2j}/[d(d-1)]^{2m_d}$, giving~\eqref{eq:sharp-diam}.
+
+(2) On $\mathcal{M}_{\mathrm{rep}}^d$, restricting a kernel polynomial to $\bR\diag(x)\bR^\top$ for every $\bR \in SO(d)$ forces divisibility by every $x_i - x_j$ (degree $\ge m_d$, attained by $J_{\bv}$), and $SO(d)$-invariance forces divisibility by $\prod_{i<j}(x_i - x_j)^2 = \Disc_d$ (degree $\ge 2m_d$). On $\mathcal{M}_{\mathrm{AXI}}^d$, writing $\bB = t\bI + s\,\bA(\bn)$ with $\bA(\bn) := \bn\bn^\top - \frac{1}{d}\bI$, any degree-$k$ polynomial restricts to $\sum_{j=0}^k t^{k-j} s^j f_j(\bn)$ where $f_j$ belongs to the span $W_j$ of degree-$j$ polynomials in the entries of $\bA(\bn)$. For $j = 0$, $\dim W_0 = 1$; for $j = 1$, $W_1$ consists of traceless homogeneous quadratics in $\bn$, missing the one-dimensional scalar $|\bn|^2$ and hence having dimension $\binom{d+1}{2} - 1$ (the sole source of the ``$-1$''). For $j = 2$, the identity $\bA^2 = (1 - 2/d)\bA + \frac{d-1}{d^2}\bI$ (on unit vectors, homogenized by $|\bn|^2$) recovers both $|\bn|^4$ and $|\bn|^2\bA$, while squaring the highest-weight harmonic quadratic $(n_1 + i n_2)^2$ generates the irreducible fourth spherical harmonic sector under $SO(d)$; hence $W_2$ spans all even quartics ($\dim W_2 = \binom{d+3}{4}$). Inductively for $j \ge 2$, multiplying all degree-$2j$ forms by $|\bn|^2$ (via $\bA^2$) and by traceless quadratics generates every even degree-$(2j+2)$ form ($\dim W_j = \binom{d+2j-1}{2j}$), giving $N_{\mathrm{AXI}, d}(k) = \sum_{j=0}^k \binom{d+2j-1}{2j} - 1$; at $k = 2$, $\dim\mathcal{H}_2 - N_{\mathrm{AXI},d}(2) = d(d+1)(d-3)(d+2)/12$. On $\bX_0 = \bn\bn^\top - \frac{1}{d}\bI$, direct evaluation gives $\Tr(\bX_0^2) = (d-1)/d$ and $\Tr(\bX_0^4) = \frac{(d-1)(d^2 - 3d + 3)}{d^3} = \frac{d^2 - 3d + 3}{d(d-1)}\Tr(\bX_0^2)^2$, which is nontrivial for $d \ge 4$. On rank-$\le r$ matrices, by polarization any homogeneous degree-$k$ polynomial on $\Sym(d)$ is uniquely determined by its values on sums of at most $k$ rank-$1$ matrices (since rank-$1$ matrices span $\Sym(d)$); because every sum of $k \le r$ rank-$1$ matrices has rank at most $r$, no nonzero polynomial of degree $\le r$ vanishes on $\{\rank(\bB) \le r\}$, whereas $(r+1)\times(r+1)$ minors and $e_{r+1}$ vanish at degree $r+1$. Coprimality of $\prod x_l$ and $\prod_{i<j}(x_i - x_j)$ gives first degrees $d + m_d$ and $d + 2m_d$ for the variable-trace union.
+
+(3) Specializing to $d = 3$: \texttt{LTE} maps onto degree-$2k$ forms in $\bg \in \mathbb{R}^3$ (dimension $(k+1)(2k+1)$); \texttt{AXI} gives $1 + 5 + 15 + 28 = 49$ at $k = 3$ with $7$D $\ell = 3$ kernel $J_{\bv} \in \Sym^3(\mathbf{5}) = \mathbf{1} \oplus \mathbf{5} \oplus \mathbf{7} \oplus \mathbf{9} \oplus \mathbf{13}$ and $6/7$ at powder $k = 6$; \texttt{3SHAPE} restricts $\bB = t\bI + s\,\bA(\bn)$ to rays $s/t \in \{0, 3, -3/2\}$ ($s \in \{0, 1, -1/2\}$ at $t = 1/3$), giving exact harmonic multiplicities via consecutive-power $2\times 2$ Vandermonde nonsingularity on $\{1, -1/2\}$ and $3(1) + 2(5) + 2(9) + 1(13) = 44$ at $k = 3$ (with $\mathbf{H}(\bQ(s,\bn)) = s(2s+1)(s-1)(\bn\bn^\top - \frac{1}{3}\bI) \equiv 0$ on \texttt{3SHAPE}); and \texttt{DDE} has ideal $(\det\bB)$ by Zariski density of the positive upper-$2\times 2$ patch.
+\end{proof}
+
+\section{3D Fourier--Bessel Contrast Series and Explicit Rational Minimal-Count Designs}\label{sec:designs}
+
+Specializing to $d = 3$ multidimensional diffusion MRI, the per-tensor $J_{\bv}$-optimal (Laguerre-optimal) trace-$1$ Vandermonde maximizer of Theorem~\ref{thm:hierarchy}(1) ($L_2^{(1)}(z) = \frac{1}{2}(z^2 - 6z + 6) = 0 \implies z = 3 \pm \sqrt{3}$) is the unique rank-$2$ asymmetric planar \texttt{DDE} spectrum
+\begin{equation}\label{eq:opt-ratio}
+\bq_* = (1 - g_*, g_*, 0), \qquad g_* = \frac{3 - \sqrt{3}}{6} \approx 0.211325, \qquad \text{ratio } (2 + \sqrt{3}) : 1 : 0 \approx 3.73205 : 1 : 0,
+\end{equation}
+with $V(\bq_*) = \frac{1}{6\sqrt{3}}$ and $\Disc(\bq_*) = \frac{1}{108}$, exceeding the equal-spacing spectrum $(2/3, 1/3, 0)$ ($V = 2/27$, $\Disc = 4/729$) by exact factor $\frac{3\sqrt{3}}{4} \approx 1.2990$ in $|V(\bQ)|$ and $27/16 = 1.6875$ in $\Disc(\bQ)$ (and $108\times$ in $\Disc(\bQ)$ over $(3,2,1)/6$). For any trace-$1$ tensor $\bQ \in \Sp^3$ with traceless part $\bQ_0 = \bQ - \frac{1}{3}\bI$, define its normalized repeated-eigenvalue aperture $\eta(\bQ) := \sqrt{2}\,|V(\bQ)|/\|\bQ_0\|_F^3 \in [0, 1]$ (setting $\eta(\frac{1}{3}\bI) := 0$).
+
+\begin{maintheorem}[Exact 3D Fourier--Bessel Signal Contrast and Explicit Rational Minimal-Count Designs]\label{thm:designs}
+Let $d = 3$.
+\begin{enumerate}
+  \item \emph{(Exact Fourier--Bessel series for 3D axial-mirror twins)} For $\bv = \be_3$, set $w_{\bX} := X_{13} + iX_{23}$, $h_{\bX} := \frac{1}{2}(X_{11} - X_{22}) + iX_{12}$, and $\theta_{\bX} := \arg(h_{\bX}\overline{w_{\bX}}^2)$. Then $J_{\be_3}(\bX) = \operatorname{Im}(h_{\bX}\overline{w_{\bX}}^2)$, and for any $b\bB \in \Sp^3$ the signal difference $\Delta S(b\bB) = S_{\mu_+}(b\bB) - S_{\mu_-}(b\bB)$ between the mirror $SO(2)_{\be_3}$-orbits of $\bD$ obeys the absolutely convergent series
+  \begin{equation}\label{eq:bessel-series}
+  \Delta S(b\bB) = 4e^{-bC} \sum_{m=1}^\infty (-1)^m I_{2m}(u)\, I_m(z) \sin(m\theta_{\bB}) \sin(m\theta_{\bD}),
+  \end{equation}
+  with $C = B_{33}D_{33} + \frac{1}{2}(B_{11} + B_{22})(D_{11} + D_{22})$, $u = 2b|w_{\bB} w_{\bD}|$, $z = 2b|h_{\bB} h_{\bD}|$, and leading small-$b$ term $-2b^3 J_{\be_3}(\bB) J_{\be_3}(\bD)$. At $b = 3$, choosing the explicit $|J_{\be_3}|$-attaining orientations with equal diagonal entries $c$, $w = \sqrt{2/3}\,\Delta$, and $h = i\Delta/\sqrt{3}$ (that is, $X_{12} = \Delta/\sqrt{3}$, $X_{13} = \sqrt{2/3}\,\Delta$, $X_{23} = 0$, giving eigenvalues $(c+\Delta, c, c-\Delta)$ and $\theta = \pi/2$) for $\bD$ ($c = 1, \Delta = 0.9$; eigenvalues $(1.9, 1.0, 0.1)$) and $\bB$ ($c = 1/3, \Delta = 1/3$; eigenvalues $(2/3, 1/3, 0)$) yields $C = 1$, $u = 1.2$, $z = 0.6$, same-sign odd harmonics, and the certified bound $|\Delta S| \ge 0.216\,e^{-3} > 0.0107$, whereas $\Delta S \equiv 0$ for every axisymmetric $\bB$.
+  \item \emph{(Explicit rational minimal-count $56$-direction cubic design and uniform-aperture split completion)} Let $G_m$ be the $\binom{m+2}{2}$ normalized directions proportional to $(i, j, 1)$ ($i, j \ge 0$, $i + j \le m$). The $49$ rational axial tensors $\bQ(s,\bn) = \frac{1}{3}\bI + s(\bn\bn^\top - \frac{1}{3}\bI)$ at $(s, \text{set})$ ranging over $(0, \{\be_3\})$, $(1/4, G_6)$, $(1/2, G_4)$, and $(3/4, G_2\setminus\{\be_3\})$ span the full $49$-dimensional axial cubic image. Appending $7$ triaxial frames $\bR\diag(a,b,c)\bR^\top$ ($a > b > c \ge 0$)---namely $\bI$, three $(3/5, 4/5)$ axis rotations, and the rational orthogonal matrix $\bR_0 \in SO(3,\mathbb{Q})$ with rows $(3/5, 16/25, 12/25)$, $(4/5, -12/25, -9/25)$, $(0, 3/5, -4/5)$ plus its two cyclic row permutations---yields an explicit minimal-count $56$-direction design of exact full rank $56/56$ over $\mathbb{Q}$ (when $(a,b,c)$ is rational). Alternatively, for every aperture $0 < \varepsilon \le 1$, appending the $7$ split tensors $\bQ_h = \frac{2}{3}\bn\bn^\top + (\frac{1}{6}+h)\bw\bw^\top + (\frac{1}{6}-h)\bz\bz^\top$ ($h = \varepsilon/12$, $\bz = \bn \times \bw$) aligned to $7$ axes $\bn$ already present in the $s = 1/2$ baseline, with unnormalized $(\bn,\bw)$ pairs
+  \[
+  ((0,0,1),(1,0,0)),\; ((0,0,1),(1,1,0)),\; ((1,0,1),(0,1,0)),\; ((0,1,1),(1,0,0)),
+  \]
+  \[
+  ((1,0,1),(1,1,-1)),\; ((0,1,1),(1,1,-1)),\; ((1,1,1),(1,0,-1)),
+  \]
+  requires zero extra reference rows, obeys $\eta(\bQ_h) \le 6\sqrt{3}\,h \le \varepsilon$, and achieves asymptotic smallest singular value $\sigma_{\min}(F_{56}) = \Theta(\varepsilon)$ as $\varepsilon \to 0$ (where $F_{56}$ is the $56 \times 56$ Mandel-coordinate cubic monomial evaluation matrix) with uniformly bounded inverse after baseline subtraction and division by $h$.
+  \item \emph{(Explicit rational minimal-count $7$-orbit degree-$6$ invariant design)} The six axial orbits $\bQ(s,\be_3)$ at $s \in \{0, 1/6, 2/6, 3/6, 4/6, 5/6\}$ plus one triaxial orbit (fixed $(2/3, 1/3, 0)$, Laguerre-optimal $\bq_*$, or aperture-varying $\bQ_h$ paired with its $SO(3)$ split-axis swap-and-sign-flip partner) achieve exact full degree-$6$ invariant rank $7/7$ over $\mathbb{R}$ (over $\mathbb{Q}$ when the seventh spectrum is rational), with asymptotic discriminant dual weight norm $\|w_{\mathrm{disc}}\|_2 = \Theta(\varepsilon^{-2})$ (smallest singular value $\Theta(\varepsilon^2)$) as $\varepsilon \to 0$ for the split family $\bQ_h$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+(1) Expanding $[\be_3, \bX\be_3, \bX^2\be_3]$ gives $J_{\be_3}(\bX) = \operatorname{Im}(h_{\bX}\overline{w_{\bX}}^2)$. Under rotation $\bR_\theta$ about $\be_3$, $w_{\bD} \mapsto e^{i\theta} w_{\bD}$ and $h_{\bD} \mapsto e^{2i\theta} h_{\bD}$; expanding $e^{-u\cos(\theta+\alpha) - z\cos(2\theta+\beta)}$ in modified Bessel functions $I_p(u)$ and $I_m(z)$, isolating the zero mode $p = -2m$, and subtracting the reflected law ($\theta_{\bD} \mapsto -\theta_{\bD}$) yields~\eqref{eq:bessel-series}. At $b = 3$, $\Delta_{\bD} = 0.9$, $\Delta_{\bB} = 1/3$, $C = 1$, $u = 1.2$, $z = 0.6$, $\theta_{\bB} = \theta_{\bD} = \pi/2$, the $m = 1$ term alone gives $|\Delta S| \ge 4e^{-3}(1.2^2/8)(0.6/2) = 0.216\,e^{-3} > 0.0107$.
+
+(2)--(3) On $\bQ(s,\bn)$, $f_0 + sf_1(\bn) + s^2 f_2(\bn) + s^3 f_3(\bn) = 0$ at $s = 0$ forces $f_0 = 0$; on the five common nodes $G_2 \setminus \{\be_3\}$, evaluating at the three distinct nonzero values $s \in \{1/4, 1/2, 3/4\}$ gives a nonsingular $3 \times 3$ Vandermonde system forcing $f_1, f_2, f_3$ to vanish separately on $G_2 \setminus \{\be_3\}$. Dehomogenizing at $z = 1$, those five nodes lie on $x + y = 1$ and $x + y = 2$, so any vanishing quadratic has the form $c(x + y - z)(x + y - 2z)$ with matrix trace $4c$ (Laplacian $8c$), and tracelessness of $f_1$ forces $f_1 \equiv 0$; triangular interpolation on $G_4$ and $G_6$ forces $f_2 \equiv 0$ and $f_3 \equiv 0$. For the $7$ rational triaxial frames with descending eigenvalues $a > b > c$, the evaluation polynomial is $-V(a,b,c)\prod_{j=1}^3 (\bR^\top \bv)_j$: the first four span $\{v_1v_2v_3, v_i(v_j^2 - v_k^2)\}$ with zero pure cubes, while the cyclic row permutations of $\bR_0$ have pure-cube row products $(+576, +432, 0)/3125$ and circulant determinant $+(576^3 + 432^3)/3125^3 > 0$. For the split frames $\bQ_h$, $V(\bQ_h) = 2h(1/4 - h^2)$, $\|\bQ_{0,h}\|_F^2 = 1/6 + 2h^2$, the first four products span $\{xyz, z(x^2-y^2), y(x^2-z^2), x(y^2-z^2)\}$, and the last three have pure-cube triples proportional to $(-1,0,-1), (0,1,1), (-1,0,1)$ (nonzero determinant), certifying uniform invertibility across all $0 < \varepsilon \le 1$. For the $6$ axial degree-$6$ orbits, the monic root polynomial of $\{0, 1/6, \dots, 5/6\}$ has nonzero $s^1$ coefficient $-5!/6^5$, absent from $\spanop\{1, s^2, \dots, s^6\}$, isolating $\Disc(\bQ)$.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{eqblue}{RGB}{24,92,168}
+  \definecolor{rkslate}{RGB}{92,98,112}
+  \definecolor{blindred}{RGB}{186,38,38}
+
+  \begin{axis}[
+    name=axA,
+    width=0.90\textwidth,
+    height=5.2cm,
+    tick align=outside,
+    title={\footnotesize\bfseries (a) Synthetic mirror-orbit contrast vs.\ $b$ ($(1.80, 0.60, 0.10)\,\mu\mathrm{m}^2/\mathrm{ms}$)},
+    xlabel={\scriptsize Diffusion weighting $b$ ($\mathrm{ms}/\mu\mathrm{m}^2$)},
+    ylabel={\scriptsize\shortstack{Pair-mean contrast\\$|\Delta S|/\bar{S}$ (\%)}},
+    xmin=-0.15, xmax=4.15,
+    ymin=-1.5, ymax=33.0,
+    xtick={0, 1, 2, 3, 4},
+    ytick={0, 5, 10, 15, 20, 25, 30},
+    grid=both,
+    grid style={gray!22, densely dotted},
+    tick label style={font=\scriptsize},
+    legend pos=north west,
+    legend style={font=\fontsize{6.3}{7.1}\selectfont, fill=white, fill opacity=0.94, draw=gray!50, cells={anchor=west}}
+  ]
+    \fill[gray!12] (axis cs:0, -1.5) rectangle (axis cs:2.0, 33.0);
+    \draw[gray!55, dashed] (axis cs:2.0, -1.5) -- (axis cs:2.0, 33.0);
+    \node[anchor=south east, font=\fontsize{5.8}{6.6}\selectfont, text=gray!75!black] at (axis cs:1.96, 10.5) {Recorded \cite{SHW19} $b \le 2.0$};
+
+    \addplot[color=newdark, very thick, mark=*, mark size=2.1pt, mark options={solid, fill=newdark}] coordinates {
+      (0, 0) (1, 0.697) (2, 5.004) (3, 14.503) (4, 28.793)
+    };
+    \addlegendentry{Laguerre-optimal $(2+\sqrt{3}):1:0$ ($28.79\%$ at $b=4$)}
+
+    \addplot[color=eqblue, thick, dashed, mark=square*, mark size=1.9pt, mark options={solid, fill=eqblue}] coordinates {
+      (0, 0) (1, 0.543) (2, 3.995) (3, 11.843) (4, 23.870)
+    };
+    \addlegendentry{Equal-spacing $2:1:0$ ($23.87\%$ at $b=4$)}
+
+    \addplot[color=rkslate, thick, dotted, mark=triangle*, mark size=2.3pt, mark options={solid, fill=rkslate}] coordinates {
+      (0, 0) (1, 0.069) (2, 0.543) (3, 1.769) (4, 3.995)
+    };
+    \addlegendentry{Rank-$3$ $3:2:1$ ($3.99\%$ at $b=4$)}
+
+    \addplot[color=blindred, very thick, mark=x, mark size=2.4pt, mark options={solid}] coordinates {
+      (0, 0) (1, 0) (2, 0) (3, 0) (4, 0)
+    };
+    \addlegendentry{All axisymmetric (\texttt{LTE}/\texttt{PTE}/\texttt{STE}/\texttt{AXI}): exact $0\%$ everywhere}
+  \end{axis}
+
+  \begin{axis}[
+    at={(axA.below south west)}, anchor=above north west,
+    yshift=-0.65cm,
+    width=0.90\textwidth,
+    height=5.2cm,
+    tick align=outside,
+    xmode=log, ymode=log,
+    title={\footnotesize\bfseries (b) Cubic $1/\sigma_{\min}(F_{56})$ and discriminant dual norm $\|w_{\mathrm{disc}}\|_2$ vs.\ $\varepsilon$},
+    xlabel={\scriptsize Normalized repeated-eigenvalue aperture $\varepsilon$},
+    ylabel={\scriptsize\shortstack{$1/\sigma_{\min}(F_{56})$ or\\dual norm $\|w_{\mathrm{disc}}\|_2$}},
+    xmin=0.0007, xmax=0.45,
+    ymin=6e4, ymax=6e10,
+    grid=both,
+    grid style={gray!22, densely dotted},
+    tick label style={font=\scriptsize},
+    legend pos=south west,
+    legend style={font=\fontsize{6.3}{7.1}\selectfont, fill=white, fill opacity=0.94, draw=gray!50, cells={anchor=west}}
+  ]
+    \addplot[color=newdark, very thick, mark=*, mark size=2.1pt, mark options={solid, fill=newdark}] coordinates {
+      (0.001, 1.80055e10) (0.003, 6.00244e9) (0.01, 1.80141e9) (0.03, 6.01249e8) (0.1, 1.81669e8) (0.3, 6.31686e7)
+    };
+    \addlegendentry{Cubic $1/\sigma_{\min}(F_{56})$ (slope $-0.9983$, theory $\varepsilon^{-1}$)}
+
+    \addplot[color=eqblue, very thick, dashed, mark=diamond*, mark size=2.4pt, mark options={solid, fill=eqblue}] coordinates {
+      (0.001, 1.77537e10) (0.003, 1.97263e9) (0.01, 1.77533e8) (0.03, 1.97225e7) (0.1, 1.77160e6) (0.3, 1.93684e5)
+    };
+    \addlegendentry{Dual $\|w_{\mathrm{disc}}\|_2$ (slope $-2.0004$, theory $\varepsilon^{-2}$)}
+  \end{axis}
+\end{tikzpicture}
+\caption{Quantitative contrast and aperture-conditioning laws in $d = 3$. \textbf{(a)} Exact $50$-digit Fourier--Bessel pair-mean contrast (Theorem~\ref{thm:designs}(1)) across four encoding families on the same synthetic brain-diffusivity mirror pair: every axisymmetric protocol yields identically zero contrast, whereas the Laguerre-optimal ratio \mbox{$(2+\sqrt{3}):1:0$} reaches $28.79\%$ at $b = 4.0\,\mathrm{ms}/\mu\mathrm{m}^2$ (shaded band marks the recorded \cite{SHW19} shell range $b \le 2.0\,\mathrm{ms}/\mu\mathrm{m}^2$; $b = 3, 4$ are synthetic high-$b$ extensions). \textbf{(b)} Log--log scaling of the Mandel-coordinate cubic inverse singular value $1/\sigma_{\min}(F_{56})$ (at $h = \varepsilon/(6\sqrt{3})$) and exact $40$-digit discriminant dual weight norm $\|w_{\mathrm{disc}}\|_2$ versus triaxiality aperture $\varepsilon \in [10^{-3}, 0.3]$ (with $5$-point log--log slopes fit over $\varepsilon \in [10^{-3}, 10^{-1}]$), confirming the asymptotic $\Theta(\varepsilon^{-1})$ cubic and $\Theta(\varepsilon^{-2})$ discriminant laws of Theorems~\ref{thm:designs}--\ref{thm:minimax-3d}.}\label{fig:contrast-aperture}
+\end{figure}
+
+\section{Sharp Adaptive Bounded-Strength Minimax Laws}\label{sec:minimax}
+
+In real scanners and finite-budget statistical experiments, probe strength is bounded by $0 \le \Tr(\bB) \le b_{\max}$ and measurements are corrupted by noise. Let $\mathcal{K} \subset \Spp^d$ be a compact set with nonempty interior (or relative interior in $\{\Tr(\bD) = \tau\}$ in the fixed-trace setting), and let $\mathcal{P}(\mathcal{K})$ denote all probability measures supported on $\mathcal{K}$. An estimator chooses $N$ queries $\bB_t = b_t\bQ_t$ \emph{adaptively} ($0 \le b_t \le b_{\max}$, $\bQ_t \in \Sp^d$, $\Tr(\bQ_t) = 1$), observing either:
+\begin{itemize}
+  \item \textbf{Gaussian model:} $Y_t = S_P(\bB_t) + \xi_t$, i.i.d.\ $\xi_t \sim \mathcal{N}(0, \sigma^2)$ with fixed $\sigma > 0$; or
+  \item \textbf{Known-$\sigma$ magnitude (Rician) model:} $Y_t = |(S_P(\bB_t) + \xi_{t,1}) + i\xi_{t,2}|$, i.i.d.\ $\xi_{t,1}, \xi_{t,2} \sim \mathcal{N}(0, \sigma^2)$.
+\end{itemize}
+For any $d \ge 3$, define the normalized repeated-eigenvalue aperture
+\[
+\eta_d(\bQ) := \frac{V(\bQ)/\|\bQ_0\|_F^{m_d}}{\max_{\|\bU\|_F=1,\,\Tr\bU=0} V(\bU)} \in [0, 1]
+\]
+(with $\eta_d(\bQ) := 0$ for scalar $\bQ$, reducing identically to $\eta(\bQ) = \sqrt{2}\,|V(\bQ)|/\|\bQ_0\|_F^3$ at $d = 3$).
+
+\begin{maintheorem}[Sharp Adaptive Bounded-$b$ Minimax Rates, Fixed-Trace Halving, Rician Preservation, and Threshold Obstruction]\label{thm:minimax-3d}
+Fix $d = 3$, compact $\mathcal{K}$, $b_{\max} > 0$, and fixed $\sigma > 0$ (independent of $N, \varepsilon$). Permit $N$ adaptive queries with $\eta(\bQ_t) \le \varepsilon \in [0, 1]$. Let $G_k(\bD)$ be either any nonzero component of $J_{\bv}(\bD)$ ($(k,p) = (3,1)$) or $\Disc(\bD)$ ($(k,p) = (6,2)$), and set $x := \sqrt{N}\varepsilon^p/\sigma$.
+\begin{enumerate}
+  \item \emph{(Variable-trace vs.\ fixed-trace halving under Gaussian or known-$\sigma$ Rician noise)} As $x \to \infty$, the adaptive minimax absolute-error and root-mean-square risk obeys the sharp matching orders (uniform in $N, \varepsilon$):
+  \begin{equation}\label{eq:minimax-3d}
+  \inf_{\hat\theta,\,\mathrm{adaptive}} \sup_{P \in \mathcal{P}(\mathcal{K})} \mathbb{E}_P\big|\hat\theta - \mathbb{E}_P[G_k(\bD)]\big| \asymp \begin{cases}
+  x^{-1}\!\left[\dfrac{\log x}{\log\log x}\right]^{2k} & \text{(variable trace: } 2k = 6 \text{ or } 12\text{)}, \\[11pt]
+  x^{-1}\!\left[\dfrac{\log x}{\log\log x}\right]^{k} & \text{(fixed known trace } \tau\text{: } k = 3 \text{ or } 6\text{)},
+  \end{cases}
+  \end{equation}
+  and remains $\Theta(1)$ uniformly for bounded $x$ (including $\varepsilon = 0$). Both rates hold identically under known-$\sigma$ magnitude (Rician) observations (with constants possibly depending on $\sigma$).
+  \item \emph{(Exact finite-$N$ minimax error $1/2$ for threshold indicators $\mathbb{P}(\Disc_d(\bD) > \gamma)$)} In any dimension $d \ge 2$ and for any threshold $\gamma \ge 0$, whenever $\mathcal{K} \subset \Spp^d$ contains arbitrarily close pairs $\bD_-, \bD_+$ with $\Disc_d(\bD_-) \le \gamma < \Disc_d(\bD_+)$, the adaptive minimax absolute error for estimating $\mathbb{P}(\Disc_d(\bD) > \gamma)$ under Gaussian or magnitude noise equals \emph{exactly $1/2$} for every finite $N \ge 1$---even allowing arbitrary full-rank simple-spectrum queries ($\varepsilon = 1$).
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Universal All-Dimension, All-Degree Two-Width Minimax Classification]\label{thm:minimax-all-d}
+Fix any dimension $d \ge 3$, degree $k \ge 1$, nonzero homogeneous target $G \in \mathcal{H}_k(\Sym(d))$, compact $\mathcal{K} \subset \Spp^d$ with nonempty interior, $b_{\max} > 0$, and fixed $\sigma > 0$. Permit $N$ adaptive queries (Gaussian or known-$\sigma$ magnitude) on the two-width union $\{\lambda_{\min}(\bQ) \le \delta\} \cup \{\eta_d(\bQ) \le \varepsilon\}$, $(\delta, \varepsilon) \in [0, 1]^2$. Define the contraction functional $L(F) := G(\partial)F/k!$ on $\mathcal{H}_k$, the finite-dimensional divisibility subspaces
+\[
+V_{i,j} := \Big\{F \in \mathcal{H}_k : \Big(\prod_{l=1}^d x_l\Big)^i \Big(\prod_{1 \le r < s \le d} (x_r - x_s)\Big)^j \;\Big|\; F(\bR\diag(x)\bR^\top) \quad \forall\,\bR \in SO(d)\Big\}
+\]
+(vanishing whenever $di + m_d j > k$), and the \emph{effective aperture width} (with $0^0 := 1$)
+\begin{equation}\label{eq:eff-width}
+w(\delta, \varepsilon; G) := \min\!\big\{\max(\delta^i, \varepsilon^j) : L|_{V_{i,j}} \not\equiv 0\big\}.
+\end{equation}
+With $x := \sqrt{N}\,w(\delta, \varepsilon; G)/\sigma$, the variable-trace adaptive minimax absolute-error and root-mean-square risk for estimating $\mathbb{E}_P[G(\bD)]$ obeys
+\[
+\Theta\!\left(x^{-1}\left[\frac{\log x}{\log\log x}\right]^{2k}\right) \quad \text{as } x \to \infty, \qquad \Theta(1) \text{ uniformly for bounded } x,
+\]
+with constants uniform in $(\delta, \varepsilon, N)$. On this two-width union at $d = 3$, rank-$2$ triaxial probes are always permitted (even at $\delta = 0$), so $w(\delta, \varepsilon; J_{\bv}) = w(\delta, \varepsilon; \Disc) = 1$, whereas $w(\delta, \varepsilon; \det\cdot J_{\bv}) = \max(\delta, \varepsilon)$ ($k = 6$) and $w(\delta, \varepsilon; \det\cdot\Disc) = \max(\delta, \varepsilon^2)$ ($k = 9$, both giving exponent $p = 1$ along $\delta = \varepsilon$). Deleting the rank family and restricting solely to the repeated-eigenvalue cap $\{\eta_d(\bQ) \le \varepsilon\}$ replaces the width by $w_{\mathrm{rep}}(\varepsilon; G) := \min\{\varepsilon^j : L|_{V_{0,j}} \not\equiv 0\}$ (setting $i = 0$), which recovers $w_{\mathrm{rep}} = \varepsilon$ for $J_{\bv}$ ($k = 3$) and $w_{\mathrm{rep}} = \varepsilon^2$ for $\Disc$ ($k = 6$) in Theorem~\ref{thm:minimax-3d}(1). At $d = 2$, every non-scalar tensor has $\eta_2 \equiv 1$, so the axial cap reduces to scalar order zero when $\varepsilon < 1$ and the full cone when $\varepsilon = 1$.
+\end{maintheorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:minimax-3d} and~\ref{thm:minimax-all-d}]
+The general variable-trace Theorem~\ref{thm:minimax-all-d} is established first, followed by fixed-trace halving, known-$\sigma$ Rician preservation, and the threshold obstruction of Theorem~\ref{thm:minimax-3d}.
+
+\medskip\noindent\textbf{1. Adaptive variable-trace lower bound (all $d \ge 3, k \ge 1$).}
+Pick a minimizing $(i,j)$ in~\eqref{eq:eff-width} and $F \in V_{i,j}$ with $L(F) \ne 0$. On $\{\lambda_{\min} \le \delta\}$, $\prod x_l \le \delta$ and compactness of $SO(d) \times \Delta_{d-1}$ bounds the polynomial quotient, so $|F(\bQ)| \le C\delta^i$; on $\{\eta_d \le \varepsilon\}$, $V(\bQ) \le C\eta_d(\bQ) \le C\varepsilon$, so $|F(\bQ)| \le C\varepsilon^j$. Hence $|F(\bQ)| \le C w$ across the union. Choose a smooth bump $\rho \in C_c^\infty(B_r(\bD_*)) \subset \mathcal{K}$ with $\int \rho = 1$ and form $\nu_0 := F(\partial)\rho$ in the $d(d+1)/2$ orthonormal coordinates of $\Sym(d)$. Then $\mathcal{L}[\nu_0](\bB) = F(\bB)\mathcal{L}[\rho](\bB)$ obeys $|\mathcal{L}[\nu_0](b\bQ)| \le C w b^k$, while $\int G(\bD)\,\nu_0(\bD)\,d\bD = (-1)^k k! L(F) \ne 0$ (invariant under translation of $\nu_0$, as lower-degree terms integrate to zero). Translate $\nu_0$ along $+\bI$ in steps $a/m$ ($a > 0$ small so $ka$ stays within the interior margin) weighted by the coefficients of the Chebyshev polynomial family (cf.~\cite{WY16})
+\[
+Q_m(z) := \left[\frac{1 - T_m\!\left(1 - \frac{2(1 - z)}{d_m}\right)}{m(1 - z)}\right]^k, \qquad z = e^{-ab/m}, \quad d_m = 1 - e^{-ab_{\max}/m},
+\]
+where $T_m$ is the degree-$m$ Chebyshev polynomial of the first kind. Because $T_m(1) = 1$ and $T_m'(1) = m^2$, the factor $(1 - z)$ divides the numerator exactly, giving degree $k(m-1)$, $Q_m(1) = (2m/d_m)^k = \Theta(m^{2k})$, uniform bound $b^k|Q_m(z)| \le (2/(c_1 a))^k = O(1)$ on $[0, b_{\max}]$, and $\ell^1$ coefficient norm at most $\exp(C_2 m \log m)$. Thus the weighted sum $\nu_m$ obeys $\|\nu_m\|_{\TV} \le \exp(C_3 m \log m)$, $|\mathcal{L}[\nu_m](b\bQ)| \le C_4 w$, and $|\int G\,d\nu_m| = \Theta(m^{2k})$. Taking $m = \lfloor c_1 \log x / \log\log x \rfloor$ ($c_1 < 1/(2C_3)$), splitting $\nu_m = \nu_m^+ - \nu_m^-$ into equal-mass Jordan parts ($M_m = \frac{1}{2}\|\nu_m\|_{\TV}$), and setting $P_\pm := (1 - \frac{c_0}{x} M_m) P_{\mathrm{base}} + \frac{c_0}{x}\nu_m^\pm \in \mathcal{P}(\mathcal{K})$ ensures $|S_{P_+}(\bB_t) - S_{P_-}(\bB_t)| \le C_4 c_0 \sigma / \sqrt{N}$ at every adaptive query. By the adaptive Gaussian KL chain rule, $D_{\mathrm{KL}}(\mathbb{P}_+^{(N)} \| \mathbb{P}_-^{(N)}) \le C_4^2 c_0^2 / 2 \le 1/4$ for small $c_0$, yielding the matching lower bound by Pinsker's inequality (and $\Omega(1)$ for bounded $x$ via unshifted $\nu_0$).
+
+\medskip\noindent\textbf{2. Variable-trace upper bound (all $d \ge 3, k \ge 1$).}
+Consider all rotations of two affine families of trace-$1$ spectra separated from $\frac{1}{d}\bI$:
+\begin{itemize}
+  \item \emph{Rank path ($0 \le t \le c\delta$):} take generic positive $(x_1, \dots, x_{d-1})$ summing to $1$ on a relatively open patch whose closure lies strictly inside the positive simplex and set $\diag((1-t)x_1, \dots, (1-t)x_{d-1}, t)$ ($\lambda_{\min} = t \le \delta$);
+  \item \emph{Repeated-eigenvalue path ($0 \le t \le c\varepsilon$):} take a generic positive trace-$1$ spectrum with exactly one double eigenvalue $y$ separated from the remaining $d - 2$ distinct eigenvalues on a relatively open patch whose closure lies strictly inside the positive region and split $y \mapsto (y + t, y - t)$ ($\eta_d = O(t) \le \varepsilon$ uniformly).
+\end{itemize}
+Transverse vanishing of $t$-derivatives of orders $0, \dots, i-1$ along the rank path (combined with homogeneity and $SO(d)$ signed permutations) forces divisibility of $f_{\bR}(x)$ by $(\prod x_l)^i$; vanishing of orders $0, \dots, j-1$ along the repeated path forces divisibility by $(\prod_{r<s}(x_r - x_s))^j$. Because the $d + m_d$ linear forms $x_l$ and $x_r - x_s$ are pairwise coprime primes in $\mathbb{R}[x_1, \dots, x_d]$, the common kernel of the first $i$ rank orders and first $j$ repeated orders is \emph{precisely} $V_{i,j}$. For the single-family repeated-eigenvalue cap $\{\eta_d(\bQ) \le \varepsilon\}$, deleting the rank path and setting $i = 0$ leaves common kernel $V_{0,j}$ and effective width $w_{\mathrm{rep}}(\varepsilon; G) = \min\{\varepsilon^j : L|_{V_{0,j}} \not\equiv 0\}$, supplying the variable-trace proof of Theorem~\ref{thm:minimax-3d}(1).
+
+For $w > 0$, retain every rank derivative $l \in \{0, \dots, k\}$ with $\delta^l \ge w$ and every repeated derivative $l \in \{0, \dots, k\}$ with $\varepsilon^l \ge w$ (order $0$ only at zero width), letting $(i,j)$ count the retained consecutive orders. If all $k+1$ orders survive for either family, the kernel is $\{0\}$; otherwise $\max(\delta^i, \varepsilon^j) < w \implies L|_{V_{i,j}} \equiv 0$, so $L$ lies in the span of the retained derivative evaluations with fixed uniformly bounded coefficients per finite pair $(i,j)$. Realizing each retained $l$-th $t$-derivative by degree-$k$ equally spaced finite-difference interpolation on $[0, c\cdot\mathrm{width}]$ is exact on $\mathcal{H}_k$ along the path and has weight norm $O(\mathrm{width}^{-l}) = O(w^{-1})$. Because each affine path $\bQ(t) = \bQ_0 + t\bE$ is linear in $t$ and $\mathcal{K}$ is bounded, the $r$-th radial Taylor coefficient $t \mapsto (-1)^r M_r(\bQ(t))/r!$ has $l$-th $t$-derivative uniformly bounded by $C^r(r+1)^l/r!$ for all $t \in [0, c\cdot\mathrm{width}]$; since the finite-difference functional annihilates $t^0, \dots, t^{l-1}$ and divides by $\mathrm{width}^l$, Taylor's theorem in $t$ cancels $\mathrm{width}^l$ identically and yields uniform radial remainder bounds $\|r_m\|_{L^\infty[0, b_{\max}]} \le \exp(-m\log m + O(m))$ independent of $(\delta, \varepsilon, N)$. Truncating $g(b) = p_m(b) + r_m(b)$ at $m = \lfloor 2\log x/\log\log x \rfloor$, V.~A.\ Markov's endpoint derivative inequality on $[0, b_{\max}]$ ($\|p \mapsto p^{(k)}(0)\| \le C_k m^{2k}$) plus Hahn--Banach/Riesz/Carath\'eodory produces at most $m + 2$ radial nodes of total variation at most $C_k m^{2k}$, yielding bias $o(x^{-1})$ and standard deviation $O(m^{2k}/x) = O(x^{-1}[\log x/\log\log x]^{2k})$. At $d = 3$, on the two-width union $V_{i,j} = \{0\}$ for $i,j \ge 1$ at $k = 3$ (and at $k = 6$, any $SO(3)$-invariant in $V_{1,1}$ must divide by $\prod x_l$ and a squared Vandermonde, degree $9$, so $\Disc(\partial)V_{1,1} = 0$), confirming $w = 1$ for $J_{\bv}$ and $\Disc$; for $\det\cdot J_{\bv}$ ($k = 6$) and $\det\cdot\Disc$ ($k = 9$), $(1,1)$ and $(1,2)$ pair positively while $(2,1)$ at $k = 9$ divides by $\det^2$ into axial-blind cubics with no $SO(3)$-invariant component (pairing to $0$), proving $w = \max(\delta, \varepsilon)$ and $w = \max(\delta, \varepsilon^2)$.
+
+\medskip\noindent\textbf{3. Fixed-trace halving ($d = 3$).}
+For the upper bound, take traceless unit $\bU$ ranging over a fixed finite angular list, set $c = \max_{\bU}\|\bU\|_{\mathrm{op}}$, and for $|s| \le s_0 := b_{\max}/(3c)$ define $\bB(s) = s\bU + c|s|\bI \in \Sp^3$, which obeys $\Tr(\bB(s)) \le b_{\max}$ and preserves $\eta(\bB(s)) = \eta(\bU)$ for $s \ne 0$. Multiplying signals by the known factor $e^{c|s|\tau} = O(1)$ places $s = 0$ at the midpoint of $[-s_0, s_0]$, where Bernstein's interior inequality $|p^{(k)}(0)| \le C_k m^k \|p\|_\infty$ halves the exponent to $O(x^{-1}[\log x/\log\log x]^k)$ (using an $SO(3)$ degree-$12$-in-rotation-entries quadrature rule invariant under split-axis swap-and-sign-flip for $k = 6$ so odd-$h$ terms cancel identically at every radial order). For the lower bound, in the five orthonormal coordinates $t_1, \dots, t_5 \in [-L, L]$ of $\bB_0$, for odd $m$ set $z_j := \sinh(a t_j/m)/\sinh(aL/m)$, $H_m(z) := \sin(m\arcsin z)/z = (-1)^{(m-1)/2} T_m(z)/z$ ($H_m(0) = m$, $|H_m(z)| \le \min(m, 1/|z|)$), and $Q_m(t) := m^{-4k}\prod_{j=1}^5 H_m(z_j)^k$. Expanding as a Laurent polynomial in $e^{\pm a t_j/m}$ yields traceless translates of $\nu_0$ with $\ell^1$ norm at most $\exp(C_3 m \log m)$, $Q_m(0) = m^k$, and $\|\bB_0\|_F^k |Q_m(t)| \le C_4$ uniformly (bounding $\max_j |t_j|$ via $1/|z_{j_*}|$ and the remaining four coordinates by $m$), giving $\Omega(x^{-1}[\log x/\log\log x]^k)$ via adaptive KL.
+
+\medskip\noindent\textbf{4. Known-$\sigma$ magnitude (Rician) preservation.}
+The lower bound follows by data processing (simulating magnitude observations from Gaussian observations by adding independent $\xi_{t,2}$). For the upper bound, $W_t := Y_t^2 - 2\sigma^2$ has mean $S_P(\bB_t)^2$ (the matrix Laplace transform of $\bD + \bD'$) and variance $4\sigma^2(S_P^2 + \sigma^2) \le 4\sigma^2(1 + \sigma^2)$. Applying a \emph{common} radial differentiation rule across every orientation and path point at each order $j = 1, \dots, k$ (Markov $\alpha = 2$ for variable trace; Bernstein $\alpha = 1$ after removing the doubled-trace exponential for fixed trace) yields a noiseless expectation vector $C^\circ$ whose deterministic error---together with its first $k$ path derivatives---is uniformly $O(R_m) = O(m^{\alpha k}\exp(-m\log m + O(m)))$. Recovering single-tensor moments \emph{before} angular combination via the smooth triangular polynomial map
+\[
+M_j = \frac{1}{2}\!\left(C_j - \sum_{l=1}^{j-1}\binom{j}{l} M_l M_{j-l}\right) \qquad (M_0 = 1)
+\]
+preserves $O(R_m)$ deterministic error after finite-difference division by $w$ without extra $w^{-1}$ bias inflation. Nonexpansive clipping of noisy $\hat C_j$ to a compact feasible box and Lipschitz continuity of $M(\cdot)$ give $\|M(\hat C_{\mathrm{clip}}) - M(C^\circ)\|_{L^2} = O(\sigma m^{\alpha k}/\sqrt{N})$ per entry, yielding total error $O(m^{\alpha k}/x)$.
+
+\medskip\noindent\textbf{5. Threshold-indicator $1/2$ obstruction.}
+For the point masses $\delta_{\bD_-}$ and $\delta_{\bD_+}$, the Laplace transform satisfies $|S_{\delta_{\bD_+}}(\bB) - S_{\delta_{\bD_-}}(\bB)| \le b_{\max}\|\bD_+ - \bD_-\|_F$, so the adaptive KL divergence is at most $N b_{\max}^2 \|\bD_+ - \bD_-\|_F^2 / (2\sigma^2) \to 0$ as $\|\bD_+ - \bD_-\|_F \to 0$, forcing worst-case expected absolute error $\ge \frac{1}{2}(1 - \TV) \to \frac{1}{2}$, attained by the constant estimator $1/2$.
+\end{proof}
+
+\section{Exact Rational Certification, Empirical Human Brain Protocol Audit, and Monte Carlo Benchmarks}\label{sec:cert}
+
+All exact algebraic verifications, high-precision integral identities, empirical human brain protocol audits, and million-voxel Monte Carlo benchmarks are reproducible from the self-contained companion public reproducibility archive deposited alongside this article.
+
+\subsection{Exact Rational Certification of Ranks, All-\texorpdfstring{$d$}{d} Phase Transitions, Twin Identities, and Scaling Laws}
+\begin{enumerate}
+  \item \textbf{Exact $\mathbb{Q}$ and dual-prime $\mathbb{F}_p$ Hilbert functions and all-$d$ twins:} Exact rational linear algebra over $\mathbb{Q}$ certifies every $d = 3$ oriented rank for $k = 1, 2, 3$ (with $k = 4$ via exact dual-prime modular arithmetic paired with Theorem~\ref{thm:hierarchy} upper bounds): \texttt{LTE} ($6/6, 15/21, 28/56, 45/126$), \texttt{3SHAPE} ($6/6, 21/21, 44/56, 74/126$), \texttt{AXI} ($6/6, 21/21, 49/56, 94/126$; $J_{\bv} \equiv 0$ over $\mathbb{Q}$ on axial probes, rank $7/7$ on \texttt{TDE}), \texttt{DDE} ($6/6, 21/21, 55/56, 120/126$; $\det \equiv 0$ over $\mathbb{Q}$), fixed-trace \texttt{DDE} ($56/56$), \texttt{TDE} ($56/56$), and \texttt{DDE} $\cup$ \texttt{AXI} ($126/126$ at $k = 4$, $252/252$ at $k = 5$, and $455/462$ at $k = 6$ with exact $7$D $\det\cdot J_{\bv}$ kernel over $\mathbb{Q}$). Exact $\mathbb{Q}$ isotropic ranks for $k = 1, \dots, 9$ certify first scalar losses at $k = 3$ (\texttt{DDE} $2/3$), $k = 4$ (\texttt{3SHAPE} $3/4$), $k = 6$ (\texttt{AXI} $6/7$), and $k = 9$ (\texttt{DDE} $\cup$ \texttt{AXI} $11/12$). Both rational minimal designs of Theorem~\ref{thm:designs}(2)--(3) pass exact rank over $\mathbb{Q}$ and independently modulo two distinct primes ($49 \to 56$ cubics; $6 \to 7$ sextic invariants with $\Disc(\bQ_7) = 4/729$).
+
+  Exact symbolic arithmetic over $\mathbb{Q}(z)$ certifies the $d = 4$ $1$-versus-$2$ rank-$1$ uniform twin, the minimal $d = 6$ five-spectrum trace-$24$ positive-definite twin~\eqref{eq:d6-twin} (exact identity in $\mathbb{Q}(z)$ and exact zero difference across all scalar moments $k = 0, \dots, 20$, while $\mathbb{E}[\det\bD]$ separates cleanly as $8784/5$ versus $8928/5$), its $d = 7$ extension, and the $d = 8$ minimal three-spectrum identity~\eqref{eq:d8-twin}. For $d = 2, \dots, 7$, the exact rational Stieltjes--Schur--Laguerre discriminant and mirror-diameter formulas ($d = 2$: $1$; $d = 3$: $1/27$; $d = 4$: $1/13824$; $d = 5$: $27/5{,}000{,}000{,}000$; $d = 6$: $172{,}800{,}000/30^{15} = 1/83{,}037{,}656{,}250{,}000$) are verified symbolically, while numerical Laguerre roots match direct determinant attainment to $< 3 \times 10^{-13}$ across $d = 2, \dots, 7$ and yield discriminant gains over equal spacing of $1.00\times$ ($d = 2$), $1.6875\times$ ($d = 3$), $5.0625\times$ ($d = 4$), $27.47\times$ ($d = 5$), $271.57\times$ ($d = 6$), and $4914.24\times$ ($d = 7$).
+
+  \item \textbf{50-digit Bessel series, $10^{-36}$ integer-interval arithmetic, and isotropic twins:} Across all $13$ benchmark cases in $50$-digit arbitrary-precision arithmetic, Theorem~\ref{thm:designs}(1)'s Bessel series agrees with $256$-point periodic quadrature to $3.92 \times 10^{-53}$--$4.09 \times 10^{-51}$, and all $13$ cases are independently enclosed to $10^{-36}$ by outward-rounded integer Taylor arithmetic over $\mathbb{Q}(\sqrt{3}, i)$. At $b = 3$ ($\bD$ eigenvalues $(1.9, 1.0, 0.1)$, $\bB$ eigenvalues $(2/3, 1/3, 0)$), exact $|\Delta S| = 0.012656947139916833\ldots$ ($16.70\%$ pair-mean contrast, cleanly above $0.216\,e^{-3} \approx 0.01075400677$); across $15$ random tilted $50$-digit axial tests, $\max |S_+ - S_-| = 3.34 \times 10^{-52}$; and the $\tau = 1$ sharp diameter $1/27$ is attained to $8.35 \times 10^{-53}$. Table~\ref{tab:bessel-contrast} records the synthetic human-brain diffusivity scale $(1.80, 0.60, 0.10)\,\mu\mathrm{m}^2/\mathrm{ms}$ (plotted in Figure~\ref{fig:contrast-aperture}(a)).
+
+  For $d = 3$ continuous isotropic twins ($\bA = \diag(2, -1, -1)/\sqrt{6}$, $\bC = \diag(1, 0, -1)/\sqrt{2}$, $\varepsilon = 0.40$, symbolic $\mathbb{E}[X_{\bA}^6] = 424/27027$, $\Disc(\bC) = 1/2$, $\Delta\mathbb{E}[\Disc(\bD)] = 3.2129 \times 10^{-5}$), Euler quadrature at $b = 6$ matches all axial probes to $< 3.8 \times 10^{-14}$ ($0.0$ on \texttt{STE}) while $(2+\sqrt{3}):1:0$ beats $2:1:0$ by $1.701\times$ (leading theory $27/16 = 1.6875$). The spherical determinant identity~\eqref{eq:sph-det} holds across $5$ spectra and $3$ values of $z$ to $2.33 \times 10^{-14}$.
+
+  \item \textbf{Aperture and radial-differentiation scaling:} In $5$-point log--log fits over $\varepsilon \in [10^{-3}, 10^{-1}]$ (Figure~\ref{fig:contrast-aperture}(b)), the reciprocal smallest singular value $1/\sigma_{\min}(F_{56})$ of the Mandel-coordinate cubic monomial design (at $h = \varepsilon/(6\sqrt{3})$) and the physical discriminant dual weight norm $\|w_{\mathrm{disc}}\|_2$ (exact physical dual $[0, 0, 0, 0, 0, 7, -105/16]$ in the ordered degree-$6$ invariant basis $(1, u, v, u^2, uv, u^3, v^2)$, verified to $2.19 \times 10^{-12}$ on nondiagonal point masses) scale with slopes $-0.9983$ (theory $-1$) and $-2.0004$ ($40$-digit precision, theory $-2$). For $k = 3$ and odd $m \in [9, 25]$, optimal differentiation $\ell^1$ norms scale with slope $6.053$ (Markov endpoint, theory $2k = 6$) versus $3.010$ (Bernstein interior, theory $k = 3$). Both Chebyshev $Q_m(z)$ and odd-$m$ Laurent $H_m(z)$ satisfy all lower-bound inequalities.
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{Exact $50$-digit mirror-orbit signal contrast on synthetic human-brain diffusivity scale $(1.80, 0.60, 0.10)\,\mu\mathrm{m}^2/\mathrm{ms}$ (distinct from observed in-vivo tissue contrast).}\label{tab:bessel-contrast}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Encoding Spectrum Ratio & $b = 2.0\,\mathrm{ms}/\mu\mathrm{m}^2$ & $b = 3.0\,\mathrm{ms}/\mu\mathrm{m}^2$ & $b = 4.0\,\mathrm{ms}/\mu\mathrm{m}^2$ \\
+ & $|\Delta S|$ (Pair-Mean \%) & $|\Delta S|$ (Pair-Mean \%) & $|\Delta S|$ (Pair-Mean \%) \\
+\midrule
+Any axisymmetric (\texttt{LTE}/\texttt{PTE}/\texttt{STE}/\texttt{AXI}) & $0$ (exact) & $0$ (exact) & $0$ (exact) \\
+Laguerre-optimal $(2+\sqrt{3}):1:0$ & \textbf{$0.01213$ ($5.00\%$)} & \textbf{$0.02001$ ($14.50\%$)} & \textbf{$0.02412$ ($28.79\%$)} \\
+Equal-spacing $2:1:0$ & $0.00906$ ($3.99\%$) & $0.01446$ ($11.84\%$) & $0.01675$ ($23.87\%$) \\
+Rank-$3$ $3:2:1$ & $0.00108$ ($0.54\%$) & $0.00161$ ($1.77\%$) & $0.00171$ ($3.99\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Empirical Protocol-Metadata Audit of Open-Access Human Brain Diffusion MRI}\label{sec:brain-audit}
+Auditing all five public protocol metadata records of Szczepankiewicz, Hoge, and Westin~\cite{SHW19} (a protocol-metadata design audit; no new in-vivo scans were acquired) across two independent linear algebra backends (OpenBLAS and Reference LAPACK) confirms three concrete findings:
+\begin{itemize}
+  \item \textbf{Metadata decoding convention:} Decoding stored $b$-tensors directly shows that on all $82$ planar (\texttt{PTE}) brain acquisitions, the stored direction vector $\bu$ lies \emph{in} the planar disk ($\|(\bB/b)\bu - \frac{1}{2}\bu\| \le 2.84 \times 10^{-16}$) rather than along its symmetry normal; reconstructing $\bB/b$ from $(b_\Delta, \bu)$ incurs Frobenius error $1/\sqrt{2} \approx 0.7071$ on every planar row. Both raw and motion-corrected brain metadata contain identical $b$-tensors ($13$ at $b = 0$, $82$ \texttt{LTE}, $82$ \texttt{PTE}, $200$ \texttt{STE}; $377$ acquisitions; nonzero $b \in \{0.1, 0.7, 1.4, 2.0\}\,\mathrm{ms}/\mu\mathrm{m}^2$, so the synthetic $b = 3, 4$ benchmarks lie above these shells).
+  \item \textbf{Exact recorded blindness:} Recorded human brain $b$-tensors have numerical aperture $\max \eta(\bB) = 1.65 \times 10^{-15}$. Across every relative tolerance from $10^{-3}$ to $10^{-14}$, the brain and liquid-crystal protocols achieve exact numerical cubic rank $44/56$ ($\sigma_{44}/\sigma_1 = 0.06168$ versus $\sigma_{45}/\sigma_1 = 1.2 \times 10^{-15}$ in the Frobenius-orthonormal cubic basis; projection onto the exact $7$D $\ell = 3$ blind subspace $< 7.96 \times 10^{-15}$) and exact degree-$6$ scalar invariant rank $3/7$ ($\sigma_3/\sigma_1 = 0.04395$ versus $\sigma_4/\sigma_1 = 5.4 \times 10^{-16}$). Oil and water phantoms ($291$ acquisitions, lacking \texttt{PTE}) achieve exact ranks $(29/56, 2/7)$.
+  \item \textbf{Minimal $+12$ angular completion ($44 \to 49 \to 56$):} Appending $7$ triaxial frames alone lifts cubic design rank only to $51/56$ because the $5$D $\ell = 2$ polynomial $\mathbf{H}(\bB)$ of Theorem~\ref{thm:hierarchy}(3) remains unseparated (though projected onto the $7$D $\ell = 3$ subspace alone, $7$ frames of $(2+\sqrt{3}):1:0$ achieve condition number $6.52$ and exceed $2:1:0$ by $1.2990\times$ and $3:2:1$ by $10.39\times$). Adding $5$ intermediate axial ($s = 1/2$) angular directions along normalized $\be_3, (1,0,1), (0,1,1), (1,1,1), \be_1$ eliminates $\mathbf{H}(\bB)$ ($44 \to 49$), and adding $7$ triaxial frames ($+12$ angular rows total; repeating these $12$ angular directions across $3$--$4$ nonzero $b$-shells for radial cumulant separation corresponds to roughly $36$--$48$ multi-shell acquisitions) achieves exact full third-order cubic rank $56/56$ on both linear algebra backends (Frobenius symmetric-cube basis):
+  \begin{itemize}
+    \item \emph{Matched-baseline $7$ frames (Theorem~\ref{thm:designs}(2) aperture frames):} $(2+\sqrt{3}):1:0$ attains $\kappa = 243.80$, versus $2:1:0$ ($\kappa = 256.10$) and $3:2:1$ ($\kappa = 1290.39$, $5.29\times$ worse).
+    \item \emph{Rational Pythagorean $7$ frames (Theorem~\ref{thm:designs}(2) $\mathbb{Q}$-basis):} $(2+\sqrt{3}):1:0$ attains $\kappa = 412.40$, versus $2:1:0$ ($\kappa = 464.14$) and $3:2:1$ ($\kappa = 3169.88$, $7.69\times$ worse).
+  \end{itemize}
+\end{itemize}
+
+\subsection{Million-Voxel Gaussian and Rician Benchmarks and Riemannian Design Search}
+\begin{enumerate}
+  \item \textbf{$12{,}000{,}000$ paired-voxel synthetic detection benchmark (Gaussian and single-coil Rician noise):} Using the synthetic brain-scale mirror pair ($(1.80, 0.60, 0.10)\,\mu\mathrm{m}^2/\mathrm{ms}$, $7$ aligned repeats, $250{,}000$ noisy pairs per cell, $6{,}000{,}000$ pairs at $\mathrm{SNR}_{b=0} = 50$ in Table~\ref{tab:rician-mc} and $12{,}000{,}000$ total across $\mathrm{SNR}_{b=0} \in \{30, 50\}$, independently verified across all $48$ cells by exact Gaussian ordering and $32{,}768$-bin Rician convolution with worst deviation $0.00260$), \texttt{PTE} stays at coin-flip accuracy while the Laguerre-optimal $(2+\sqrt{3}):1:0$ ratio achieves $2.11\times$ higher Rician $z^2$ than $2:1:0$ and $224\times$ higher than $3:2:1$ (using full stored $z$-values) at $b = 4.0$.
+  \item \textbf{Multi-start Riemannian optimization for a well-conditioned minimal-count $56$-direction protocol:} Optimizing $56$ trace-$1$ positive-semidefinite $b$-tensors over $SO(3)^{56} \times \Delta_2^{56}$ reduces the condition number by $402{,}408\times$ relative to the rational octant baseline ($1.563 \times 10^7$), reaching $\kappa = 38.843$ in raw-monomial coordinates ($\kappa = 37.643$ in the symmetric-power Frobenius basis), spontaneously placing $57.1\%$ of all $56$ tensors at strong triaxiality ($\eta > 0.5$, median $\eta = 0.6369$).
+  \item \textbf{Physical-dual aperture-crossover Monte Carlo ($1{,}200{,}000$ draws):} Using exact physical duals ($w_\alpha = c_\alpha \alpha!/3!$ for $J_{\be_3}$ and $[0, 0, 0, 0, 0, 7, -105/16]$ for $\Disc$), noiseless recovery errors are $9.49 \times 10^{-13}$ (zero-target oriented control; nonzero-$J_{\be_3}$ recovery independently certified to $< 10^{-13}$ via the exact $14$-angle azimuth-mirror estimand) and at most $4.35 \times 10^{-9}$ across all six apertures $\varepsilon \in \{0.001, 0.002, 0.005, 0.01, 0.02, 0.05\}$ ($3.69 \times 10^{-11}$ for $\varepsilon \ge 0.01$). Across $100{,}000$ noisy draws per aperture, empirical RMSE matches theoretical inverse weight norms within $0.3\%$ at every aperture; fitting the four smaller apertures $\varepsilon \in \{0.001, 0.002, 0.005, 0.01\}$ yields slopes $-0.9958$ (cubic, theory $-1$) and $-2.0015$ (discriminant, theory $-2$; all-six slopes $-0.9681$ and $-2.0003$).
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{Known-template paired-voxel synthetic mirror-orbit detection benchmark at $\mathrm{SNR}_{b=0} = 50$ ($6{,}000{,}000$ noisy pairs across Gaussian / single-coil Rician noise, $7$ aligned repeats; $z := \Phi^{-1}(\text{accuracy})$).}\label{tab:rician-mc}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$b\,(\mathrm{ms}/\mu\mathrm{m}^2)$ & Axisymmetric \texttt{PTE} & Laguerre-optimal $(2+\sqrt{3}):1:0$ & Equal-spacing $2:1:0$ & Rank-$3$ $3:2:1$ \\
+ & (Gauss / Rician) & (Gauss / Rician) & (Gauss / Rician) & (Gauss / Rician) \\
+\midrule
+$2.0$ & $49.85\%$ / $49.96\%$ & \textbf{$87.17\%$ / $87.14\%$} & $80.11\%$ / $80.32\%$ & $54.06\%$ / $54.10\%$ \\
+      & ($z=-0.004$ / $0.000$) & ($z=1.136$ / $1.133$) & ($z=0.848$ / $0.848$) & ($z=0.099$ / $0.102$) \\
+\addlinespace[4pt]
+$3.0$ & $49.91\%$ / $49.98\%$ & \textbf{$96.98\%$ / $96.86\%$} & $91.17\%$ / $91.00\%$ & $55.93\%$ / $55.99\%$ \\
+      & ($z=-0.001$ / $-0.001$) & ($z=1.874$ / $1.861$) & ($z=1.353$ / $1.343$) & ($z=0.149$ / $0.150$) \\
+\addlinespace[4pt]
+$4.0$ & $49.95\%$ / $50.15\%$ & \textbf{$98.82\%$ / $98.69\%$} & $94.11\%$ / $93.66\%$ & $56.24\%$ / $55.94\%$ \\
+      & ($z=-0.002$ / $+0.002$) & ($z=2.254$ / $2.222$) & ($z=1.567$ / $1.529$) & ($z=0.159$ / $0.149$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+Together, Theorems~\ref{thm:phase-transition}--\ref{thm:minimax-all-d} establish a unified geometric and statistical picture of matrix Laplace inverse problems on $\Sp^d$. Purely algebraically, the dimension $d = 3$ of physical diffusion MRI sits just below \emph{both} finite-spectrum collapse walls ($d = 4$ for variable-trace rank-$1$ probes and $d = 6$ for axisymmetric or fixed-trace probes), explaining why finite multi-compartment spectral mixtures remain identifiable in three-dimensional MRI even though continuous isotropic distributions and fixed-spectrum orientation laws do not. Yet even in $d = 3$, three-shape tensor-valued protocols (\texttt{LTE+PTE+STE}) leave a twelve-dimensional third-order blind space ($44/56$) and lose scalar sensitivity at $k = 4$, while continuous axisymmetric encodings still hide the entire $\tau^3/27$ range of $J_{\bv}(\bD)$ and diameter-$1$ triaxiality probability. Overcoming algebraic blindness with intermediate axial and asymmetric encodings restores full third-order cubic rank (and open triaxial encoding restores all-order identifiability), while still confronting the sharp bounded-strength polylogarithmic barrier $[\log x/\log\log x]^{2k}$ (halved to $[\log x/\log\log x]^k$ only under fixed known trace) and exact $1/2$ finite-sample non-estimability of discontinuous threshold probabilities.
+
+Four natural open questions arise directly from these theorems and motivate follow-up work across imaging physics and statistical inverse problems:
+
+\needspace{4\baselineskip}
+\begin{openquestion}[Hardware-Constrained Optimal Gradient Waveforms]\label{oq:waveforms}
+Theorems~\ref{thm:hierarchy}(1) and~\ref{thm:designs} analyze per-tensor optimal ideal $b$-tensors under fixed trace. What is the exact minimum-variance multi-shell gradient waveform $\bg(t)$ subject to simultaneous physical slew-rate, maximum gradient-amplitude, Maxwell-concomitant-field compensation, and echo-time ($T_2$-weighting) constraints for jointly estimating the full $56$-component third cumulant and degree-$6$ discriminant at finite SNR?
+\end{openquestion}
+
+\needspace{4\baselineskip}
+\begin{openquestion}[Time-Dependent Restricted Diffusion and Inter-Compartmental Exchange]\label{oq:restricted}
+When microscopic diffusion tensors acquire frequency dependence $\bD(\omega)$ from restricted pore geometry or K\"arger-type inter-compartmental exchange, how do the algebraic blind spaces (Theorem~\ref{thm:hierarchy}), axial-mirror twins (Theorem~\ref{thm:designs}), and continuous versus discrete spectral thresholds (Theorem~\ref{thm:phase-transition}) deform under waveform tuning of encoding frequency content and mixing time?
+\end{openquestion}
+
+\needspace{4\baselineskip}
+\begin{openquestion}[Heterogeneous or Multi-Coil Correlated Noise in Magnitude dMRI]\label{oq:multicoil}
+Theorem~\ref{thm:minimax-3d}(1) proves exact rate preservation under known-$\sigma$ single-coil Rician noise via $W = Y^2 - 2\sigma^2$ (and unknown constant $\sigma$ can be calibrated at $O(N^{-1/2})$ from repeated $b = 0$ baselines). When noise variance is shell-dependent, spatially varying across accelerated multi-coil reconstructions (noncentral-$\chi$ noise with unknown effective coil count $L_{\mathrm{eff}}$), or correlated across acquisitions, does unbiased moment inversion preserve the exact $[\log x/\log\log x]^{2k}$ minimax law?
+\end{openquestion}
+
+\needspace{4\baselineskip}
+\begin{openquestion}[Triaxiality Mass Under a Distributional Boundary Margin]\label{oq:margin}
+Theorem~\ref{thm:minimax-3d}(2) proves that without a distributional margin around $\gamma$, the threshold probability $\mathbb{P}(\Disc_d(\bD) > \gamma)$ has exact minimax error $1/2$ at every finite $N$. Under a quantitative boundary margin $\mathbb{P}(|\Disc_d(\bD) - \gamma| \le s) \le C s^\beta$ for all small $s > 0$ (fixed $C, \beta > 0$), what is the sharp adaptive minimax convergence rate as a function of $(\beta, N, \varepsilon, \sigma)$?
+\end{openquestion}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{27}
+\raggedright
+\setlength{\itemsep}{1pt plus 0.5pt}
+
+\bibitem{Afz21}
+M.~Afzali, H.~Knutsson, E.~\"Ozarslan, and D.~K.~Jones,
+\emph{Computing the orientational-average of diffusion-weighted MRI signals: a comparison of different techniques},
+Sci.\ Rep.\ \textbf{11} (2021), no.~1, 14345,
+\url{https://doi.org/10.1038/s41598-021-93558-1}
+
+\bibitem{CPJJF19}
+S.~Coelho, J.~M.~Pozo, S.~N.~Jespersen, D.~K.~Jones, and A.~F.~Frangi,
+\emph{Resolving degeneracy in diffusion MRI biophysical model parameter estimation using double diffusion encoding},
+Magn.\ Reson.\ Med.\ \textbf{82} (2019), no.~1, 395--410,
+\url{https://doi.org/10.1002/mrm.27714}
+
+\bibitem{CCSFN26}
+S.~Coelho, J.~Chen, F.~Szczepankiewicz, E.~Fieremans, and D.~S.~Novikov,
+\emph{Geometry of the cumulant series in diffusion MRI},
+Nature Comm.\ \textbf{17} (2026), no.~1, 4220 (arXiv:2409.03010),
+\url{https://doi.org/10.1038/s41467-026-70018-w}
+
+\bibitem{CFR07}
+J.~A.~Cuesta-Albertos, R.~Fraiman, and T.~Ransford,
+\emph{A sharp form of the Cram\'er--Wold theorem},
+J.\ Theoret.\ Probab.\ \textbf{20} (2007), no.~2, 201--209,
+\url{https://doi.org/10.1007/s10959-007-0060-7}
+
+\bibitem{Dom11}
+M.~Domokos,
+\emph{Discriminant of symmetric matrices as a sum of squares and the orthogonal group},
+Comm.\ Pure Appl.\ Math.\ \textbf{64} (2011), no.~4, 443--465 (arXiv:1003.0475),
+\url{https://doi.org/10.1002/cpa.20353}
+
+\bibitem{Dom14}
+M.~Domokos,
+\emph{Invariant theoretic characterization of subdiscriminants of matrices},
+Linear Multilinear Algebra \textbf{62} (2014), no.~1, 63--73 (arXiv:1206.2358),
+\url{https://doi.org/10.1080/03081087.2012.762714}
+
+\bibitem{DGPPZ15}
+C.~F.~Dunkl, P.~Gawron, {\L}.~Pawela, Z.~Pucha{\l}a, and K.~\.Zyczkowski,
+\emph{Real numerical shadow and generalized B-splines},
+Linear Algebra Appl.\ \textbf{479} (2015), 12--51 (arXiv:1409.4941),
+\url{https://doi.org/10.1016/j.laa.2015.03.029}
+
+\bibitem{ELNWT15}
+S.~Eriksson, S.~Lasi\v{c}, M.~Nilsson, C.-F.~Westin, and D.~Topgaard,
+\emph{NMR diffusion-encoding with axial symmetry and variable anisotropy: Distinguishing between prolate and oblate microscopic diffusion tensors with unknown orientation distribution},
+J.\ Chem.\ Phys.\ \textbf{142} (2015), no.~10, 104201,
+\url{https://doi.org/10.1063/1.4913502}
+
+\bibitem{FK94}
+J.~Faraut and A.~Kor\'anyi,
+\emph{Analysis on Symmetric Cones},
+Oxford Mathematical Monographs, Clarendon Press, Oxford, 1994,
+\url{https://doi.org/10.1093/oso/9780198534778.001.0001}
+
+\bibitem{HBD21}
+M.~Herberthson, D.~Boito, T.~Dela Haije, A.~Feragen, C.-F.~Westin, and E.~\"Ozarslan,
+\emph{Q-space trajectory imaging with positivity constraints (QTI+)},
+NeuroImage \textbf{238} (2021), 118198,
+\url{https://doi.org/10.1016/j.neuroimage.2021.118198}
+
+\bibitem{JS26}
+S.~N.~Jespersen and F.~Szczepankiewicz,
+\emph{Beyond directions: Symmetry-aware rotation sets for triaxial diffusion encoding by geometric filter optimization},
+Magn.\ Reson.\ Med.\ \textbf{96} (2026), no.~5, 2489--2504 (arXiv:2601.14970),
+\url{https://doi.org/10.1002/mrm.70489}
+
+\bibitem{JVOCM07}
+B.~Jian, B.~C.~Vemuri, E.~\"Ozarslan, P.~R.~Carney, and T.~H.~Mareci,
+\emph{A novel tensor distribution model for the diffusion-weighted MR signal},
+NeuroImage \textbf{37} (2007), no.~1, 164--176,
+\url{https://doi.org/10.1016/j.neuroimage.2007.03.074}
+
+\bibitem{MPDB21}
+K.~N.~Magdoom, S.~Pajevic, D.~Gasbarra, and P.~J.~Basser,
+\emph{A new framework for MR diffusion tensor distribution},
+Sci.\ Rep.\ \textbf{11} (2021), no.~1, 2766,
+\url{https://doi.org/10.1038/s41598-021-81264-x}
+
+\bibitem{MSB26}
+K.~N.~Magdoom, J.~E.~Sarlls, and P.~J.~Basser,
+\emph{Towards mesoscopic human brain imaging using non-parametric diffusion tensor distribution (DTD) MRI},
+bioRxiv preprint (April 15, 2026),
+\url{https://doi.org/10.64898/2026.04.12.718025}
+
+\bibitem{Mit95}
+P.~P.~Mitra,
+\emph{Multiple wave-vector extensions of the NMR pulsed-field-gradient spin-echo diffusion measurement},
+Phys.\ Rev.\ B \textbf{51} (1995), no.~21, 15074--15078,
+\url{https://doi.org/10.1103/physrevb.51.15074}
+
+\bibitem{NSNRW21}
+L.~Ning, F.~Szczepankiewicz, M.~Nilsson, Y.~Rathi, and C.-F.~Westin,
+\emph{Probing tissue microstructure by diffusion skewness tensor imaging},
+Sci.\ Rep.\ \textbf{11} (2021), no.~1, 135,
+\url{https://doi.org/10.1038/s41598-020-79748-3}
+
+\bibitem{PFHC26}
+Y.~Pan, Y.~Feng, J.~He, W.~Consagra, C.-F.~Westin, Y.~Rathi, and L.~Ning,
+\emph{MaxEnt-DTD: Maximum-entropy estimation of diffusion tensor distribution for fiber orientation and microstructure characterization},
+bioRxiv preprint (June 24, 2026),
+\url{https://doi.org/10.64898/2026.06.19.733471}
+
+\bibitem{RMdAT20}
+A.~Reymbaut, P.~Mezzani, J.~P.~de Almeida Martins, and D.~Topgaard,
+\emph{Accuracy and precision of statistical descriptors obtained from multidimensional diffusion signal inversion algorithms},
+NMR Biomed.\ \textbf{33} (2020), no.~12, e4267,
+\url{https://doi.org/10.1002/nbm.4267}
+
+\bibitem{Sch18}
+I.~Schur,
+\emph{\"Uber die Verteilung der Wurzeln bei gewissen algebraischen Gleichungen mit ganzzahligen Koeffizienten},
+Math.\ Z.\ \textbf{1} (1918), no.~4, 377--402,
+\url{https://doi.org/10.1007/bf01465096}
+
+\bibitem{Sti85}
+T.~J.~Stieltjes,
+\emph{Sur quelques th\'eor\`emes d'alg\`ebre},
+C.\ R.\ Acad.\ Sci.\ Paris \textbf{100} (1885), 439--440.
+
+\bibitem{SHW19}
+F.~Szczepankiewicz, S.~Hoge, and C.-F.~Westin,
+\emph{Linear, planar and spherical tensor-valued diffusion MRI data by free waveform encoding in healthy brain, water, oil and liquid crystals},
+Data in Brief \textbf{25} (2019), 104208,
+\url{https://doi.org/10.1016/j.dib.2019.104208}
+
+\bibitem{Sze75}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials},
+4th ed., American Mathematical Society Colloquium Publications, vol.~23, Amer.\ Math.\ Soc., Providence, RI, 1975.
+
+\bibitem{Top17}
+D.~Topgaard,
+\emph{Multidimensional diffusion MRI},
+J.\ Magn.\ Reson.\ \textbf{275} (2017), 98--113,
+\url{https://doi.org/10.1016/j.jmr.2016.12.007}
+
+\bibitem{VA93}
+W.~Van Assche,
+\emph{The impact of Stieltjes' work on continued fractions and orthogonal polynomials},
+in \emph{Thomas Jan Stieltjes: \OE uvres Compl\`etes---Collected Papers}, Vol.~1 (G.~van Dijk, ed.), Springer, Berlin, 1993, pp.~5--37,
+\url{https://arxiv.org/abs/math/9307220}
+
+\bibitem{WKPS16}
+C.-F.~Westin, H.~Knutsson, O.~Pasternak, F.~Szczepankiewicz, E.~\"Ozarslan, D.~van Westen, C.~Mattisson, M.~Bogren, L.~J.~O'Donnell, M.~Kubicki, D.~Topgaard, and M.~Nilsson,
+\emph{Q-space trajectory imaging for multidimensional diffusion MRI of the human brain},
+NeuroImage \textbf{135} (2016), 345--362,
+\url{https://doi.org/10.1016/j.neuroimage.2016.02.039}
+
+\bibitem{WY16}
+Y.~Wu and P.~Yang,
+\emph{Minimax rates of entropy estimation on large alphabets via best polynomial approximation},
+IEEE Trans.\ Inform.\ Theory \textbf{62} (2016), no.~6, 3702--3720,
+\url{https://doi.org/10.1109/TIT.2016.2548468}
+
+\bibitem{YGL26}
+J.~Yu, O.~G\"odicke, F.~B.~Laun, O.~T.~Alhalabi, I.~A.~Kohler, J.~Hesser, S.~M.~Krieg, B.~Suchorska, H.-P.~Schlemmer, M.~E.~Ladd, D.~Bonekamp, J.~M.~E.~Jende, and T.~A.~Kuder,
+\emph{Constrained estimation of rotational invariants of the cumulant expansion (RICE) for rapid tensor-valued diffusion MRI},
+preprint (August 27, 2026), arXiv:2608.27212,
+\url{https://arxiv.org/abs/2608.27212}
+
+\end{thebibliography}
+
+\end{document}
