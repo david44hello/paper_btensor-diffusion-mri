@@ -1,0 +1,44 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import BTensorMRI
+import RegistrySolution
+
+#check @BTensorMRITarget.btensor_mri_phase_transition_laguerre_and_rational_designs
+#print axioms BTensorMRITarget.btensor_mri_phase_transition_laguerre_and_rational_designs
+
+#check @BTensorMRI.thm_1_rank1_phase_transition_proved
+#print axioms BTensorMRI.thm_1_rank1_phase_transition_proved
+
+#check @BTensorMRI.thm_1_axial_uniqueness_le_5_proved
+#print axioms BTensorMRI.thm_1_axial_uniqueness_le_5_proved
+
+#check @BTensorMRI.thm_1_axial_counterexamples_d6_d8_proved
+#print axioms BTensorMRI.thm_1_axial_counterexamples_d6_d8_proved
+
+#check @BTensorMRI.thm_1_minimality_k4_obstruction_proved
+#print axioms BTensorMRI.thm_1_minimality_k4_obstruction_proved
+
+#check @BTensorMRI.thm_2_rank_formulas_and_quartic_invariant_proved
+#print axioms BTensorMRI.thm_2_rank_formulas_and_quartic_invariant_proved
+
+#check @BTensorMRI.lem_2_1_krylov_det_and_amgm_bound_proved
+#print axioms BTensorMRI.lem_2_1_krylov_det_and_amgm_bound_proved
+
+#check @BTensorMRI.lem_2_2_repeated_eig_reflection_invariance_proved
+#print axioms BTensorMRI.lem_2_2_repeated_eig_reflection_invariance_proved
+
+#check @BTensorMRI.thm_2_3d_laguerre_optimal_ratio_proved
+#print axioms BTensorMRI.thm_2_3d_laguerre_optimal_ratio_proved
+
+#check @BTensorMRI.thm_3_bessel_leading_bound_and_aperture_proved
+#print axioms BTensorMRI.thm_3_bessel_leading_bound_and_aperture_proved
+
+#check @BTensorMRI.thm_3_49_axial_cubic_design_proved
+#print axioms BTensorMRI.thm_3_49_axial_cubic_design_proved
+
+#check @BTensorMRI.thm_3_7_triaxial_frames_completion_proved
+#print axioms BTensorMRI.thm_3_7_triaxial_frames_completion_proved
+
+#check @BTensorMRI.thm_3_7_orbit_degree6_design_proved
+#print axioms BTensorMRI.thm_3_7_orbit_degree6_design_proved
